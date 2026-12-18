@@ -42,6 +42,8 @@
   :focus-visible { outline:3px solid #ce6908; outline-offset:3px }
   .radians { text-align:right; display:grid; line-height:1.35 }
   #pi { font-weight:600; font-size:18px; color:var(--teal) }
+  .position { display:flex; justify-content:space-between; flex-wrap:wrap; width:100%; gap:4px; padding:12px 0; margin-top:12px; border-block:1px solid #456165; color:#c7f892; font-size:14px; font-weight:600 }
+  #reference { color:#dbeae7 }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -82,6 +84,7 @@
         <circle r="4" fill="white"/>
         <circle id="point" r="8" fill="#c7f892" stroke="#132d34" stroke-width="2"/>
       </svg>
+      <div class="position"><span id="quadrant"></span><span id="reference"></span></div>
       <figcaption>Geser titik hijau atau pilih sudut di lingkaran.</figcaption>
     </figure>
     <section>
@@ -131,8 +134,19 @@
       (denominator === 1 ? '' : '/' + denominator);
   }
 
+  function describePosition(deg) {
+    const axes = ['Sumbu x positif', 'Sumbu y positif', 'Sumbu x negatif', 'Sumbu y negatif'];
+    const region = deg % 90 === 0 ? axes[(deg / 90) % 4]
+      : 'Kuadran ' + ['I', 'II', 'III', 'IV'][Math.floor(deg / 90)];
+    byId('quadrant').textContent = region;
+    const ref = Math.min(deg % 180, 180 - deg % 180);
+    byId('reference').textContent = deg % 90 === 0 ? '' : 'Sudut acuan ' + ref + '°';
+    plot.setAttribute('aria-label', 'Sudut ' + deg + '°, ' + region);
+  }
+
   function draw(deg) {
     angle.value = deg;
+    describePosition(deg);
     byId('pi').textContent = piFraction(deg);
     byId('custom').value = deg;
     angle.setAttribute('aria-valuetext', deg + ' derajat');
