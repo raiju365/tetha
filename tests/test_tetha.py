@@ -144,3 +144,27 @@ class TethaTests(unittest.TestCase):
                 self.assertAlmostEqual(float(row["total_J_kg"]), 50, delta=1e-10)
         self.assertAlmostEqual(float(rows[100]["x_m"]), float(rows[-1]["x_m"]))
         self.assertGreater(float(rows[50]["y_m"]), float(rows[151]["y_m"]))
+
+    def test_observation_and_export_availability(self):
+        page = self.page
+        page.set_viewport_size({"width": 390, "height": 840})
+        self.enter_angle(0)
+        self.assertTrue(page.is_disabled("#csv"))
+        self.assertTrue(page.is_hidden("#energyData"))
+        page.click("#pair")
+        self.assertTrue(page.is_enabled("#csv"))
+        self.assertTrue(page.is_visible("#energyData"))
+        plot = page.locator("#flight")
+        plot.scroll_into_view_if_needed()
+        # Pick a point one quarter of the way along the horizontal displacement.
+        x, y = plot.evaluate("""svg => {
+            const path = svg.querySelector('#parabola');
+            const start = path.getPointAtLength(0);
+            const end = path.getPointAtLength(path.getTotalLength());
+            const point = new DOMPoint(start.x + (end.x-start.x)/4, 180)
+                .matrixTransform(svg.getScreenCTM());
+            return [point.x, point.y];
+        }""")
+        page.mouse.click(x, y)
+        self.assertAlmostEqual(int(page.input_value("#phase")), 25, delta=1)
+        self.assertEqual(page.inner_text("#total"), "Total 50 J/kg")

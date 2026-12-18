@@ -3,254 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tetha · Laboratorium mekanika</title>
+<title>Tetha | Gerak parabola</title>
 <style>
-  * { box-sizing: border-box }
-  :root { --ink:#162b34; --teal:#006d65; --red:#b94522; --line:#d5dfdc }
-  body { margin:0; background:#f3f5f0; color:var(--ink); font:16px/1.45 system-ui,sans-serif }
-  main { width:min(940px,92%); margin:5vh auto }
-  header, .row, dl div { display:flex; align-items:center; justify-content:space-between }
-  header { margin-bottom:24px }
-  strong { font-size:24px; letter-spacing:-1px }
-  .logo { background:var(--ink); color:#c7f892; padding:2px 11px; border-radius:11px; font:italic bold 27px Georgia }
-  header small { font-weight:600; color:#526569 }
-  article { display:grid; grid-template-columns:1.1fr 1fr; background:white; border:1px solid var(--line); border-radius:26px; overflow:hidden; box-shadow:0 16px 46px #1835310a }
-  figure { margin:0; padding:6%; background:#132d34; color:#dbeae7; display:grid; align-content:center }
-  svg { width:100%; touch-action:none; cursor:crosshair; overflow:visible }
-  figcaption { font-size:14px; text-align:center; margin-top:14px }
-  section { padding:clamp(22px,4vw,48px); align-self:center }
-  h1 { font-size:20px; margin:0; letter-spacing:-.5px }
-  output { font-size:clamp(55px,7vw,80px); font-weight:650; letter-spacing:-.06em }
-  #rad { font-size:15px; color:#53696c }
-  input { display:block; width:100%; margin:0; accent-color:var(--teal); cursor:pointer; height:32px }
-  .steps { display:flex; gap:6px; margin:12px 0 25px }
-  button { flex:1; padding:11px 0; border-radius:10px; border:1px solid var(--line); background:white; color:inherit; font:600 14px system-ui; cursor:pointer }
-  button:hover { background:#edf7f2 }
-  button[aria-pressed=true] { background:var(--teal); color:white; border-color:var(--teal) }
-  dl { margin:0 }
-  dl div { padding:13px 0; border-top:1px solid var(--line) }
-  dt { font-weight:600 }
-  dd { margin:0; font:600 17px ui-monospace,monospace }
-  .sin { color:var(--red) }
-  .cos { color:var(--teal) }
-  footer { color:#526569; margin:18px 4px; font-size:14px }
-  .entry { display:flex; align-items:center; gap:8px; margin:14px 0 18px }
-  .entry label { font-size:14px; font-weight:600; flex:1 }
-  .entry input { width:75px; height:40px; border:1px solid #829693; padding:6px; border-radius:9px; font:inherit; cursor:text }
-  .entry button { background:var(--teal); color:white; flex:0 0 auto; padding:10px 14px }
-  .steps { margin-bottom:0 }
-  :focus-visible { outline:3px solid #ce6908; outline-offset:3px }
-  .radians { text-align:right; display:grid; line-height:1.35 }
-  #pi { font-weight:600; font-size:18px; color:var(--teal) }
-  .position { display:flex; justify-content:space-between; flex-wrap:wrap; width:100%; gap:4px; padding:12px 0; margin-top:12px; border-block:1px solid #456165; color:#c7f892; font-size:14px; font-weight:600 }
-  #reference { color:#dbeae7 }
-  dd small { font:600 15px system-ui; margin-right:10px }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  html { scroll-padding-top:22px }
+  body { margin:0; color:#20201e; background:#fbfaf7; font:16px/1.5 Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums }
+  main { width:min(1140px,90%); margin:auto }
+  header, nav, .row, .heading, .measure, .entry, .legend, .time, .position, .readings, dl div { display:flex; align-items:center; justify-content:space-between; gap:14px }
+  header { min-height:82px; border-bottom:2px solid }
+  a { text-decoration:none; color:inherit }
+  a:hover, a:focus-visible { text-decoration:underline; text-underline-offset:5px }
+  .brand { font:bold italic 39px/1 Georgia,'Times New Roman',serif; letter-spacing:-2px }
+  nav { gap:32px; margin-left:auto; margin-right:22px; font-size:15px }
+  h1,h2,h3,p,figure,dl,dd { margin:0 }
+  h1,h2,h3 { font-family:Georgia,'Times New Roman',serif; font-weight:400; line-height:1.08 }
+  h1 { font-size:clamp(42px,5vw,66px); letter-spacing:-.046em }
+  h2 { font-size:clamp(30px,3.2vw,42px); letter-spacing:-.035em }
+  h3 { font-size:25px; letter-spacing:-.02em }
+  p,figcaption { color:#595953; max-width:63ch }
+  button,input { color:inherit; font:inherit }
+  button { cursor:pointer; background:none; font-size:14px; line-height:1.3; border:1px solid #a6a59e; padding:11px 15px; border-radius:3px; font-weight:500 }
+  button:hover { border-color:#20201e; background:#efeee9 }
+  :focus-visible { outline:2px solid #a53622; outline-offset:3px }
+  .solid, .steps button[aria-pressed=true] { color:white; border-color:#22221f; background:#22221f }
+  .solid:hover { background:#454540 }
+  button:disabled { background:#e3e2dc; border-color:#e3e2dc; color:#65645e; cursor:default }
+  .link { border:0; padding:7px 0; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#a19d93 }
+  .link:hover { background:none; color:#a53622 }
+  .heading { padding:32px 0 27px; align-items:baseline }
+  .heading p { font-size:15px }
+  #lab { display:grid; grid-template-columns:minmax(258px,27%) minmax(0,1fr); gap:clamp(24px,3.4vw,54px); border-block:1px solid; padding:28px 0 30px }
+  .controls { border-right:1px solid #c9c8c2; padding-right:clamp(20px,2.9vw,42px) }
+  .controls h2 { font-size:27px }
+  .control { padding:18px 0 14px; border-bottom:1px solid #d2d1cb }
+  .control label { font-size:15px }
+  .entry:focus-within #custom { border-color:#b03823 }
+  .control b, #time { font-size:16px; font-weight:600 }
+  .entry { gap:4px; justify-content:flex-end }
+  .entry label { margin-right:auto }
+  #custom { padding:3px 0; background:none; border:0; border-bottom:1px solid #97958c; text-align:right; width:3.4em; font-weight:600; appearance:textfield }
+  #custom::-webkit-inner-spin-button { appearance:none }
+  input[type=range] { width:100%; display:block; margin:3px 0 0; appearance:none; cursor:pointer; background:transparent; height:32px; accent-color:#22221f }
+  input[type=range]::-webkit-slider-runnable-track { background:#aeada6; height:2px }
+  input[type=range]::-webkit-slider-thumb { appearance:none; margin-top:-6px; width:14px; height:14px; border-radius:50%; background:#22221f }
+  input[type=range]::-moz-range-track { height:2px; background:#aeada6 }
+  input[type=range]::-moz-range-thumb { border:0; background:#22221f }
+  .steps { display:flex; justify-content:space-between; margin:4px 0 }
+  .steps button { border:0; padding:8px 5px; min-width:14%; font-size:13px }
+  .actions { display:grid; gap:9px; margin-top:23px }
+  .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:14px; color:#5c5b55; margin-bottom:12px }
+  .metrics b { display:block; font:normal clamp(23px,2.55vw,34px)/1.3 Georgia,'Times New Roman',serif; color:#20201e; letter-spacing:-.02em; padding-top:4px }
+  .metrics div:not(:first-child) { padding-left:clamp(12px,2.5vw,36px); border-left:1px solid #d2d1cb }
+  svg { display:block; width:100%; overflow:visible }
+  #flight { margin:6px auto 0; max-width:765px; touch-action:pan-y; cursor:crosshair }
+  .legend { justify-content:center; font-size:14px; flex-wrap:wrap; gap:18px }
+  .legend span { display:inline-flex; align-items:center; gap:8px }
+  .legend span:before { content:""; width:25px; border-top:2px solid #b03823 }
+  .legend span:nth-child(2):before { border-color:#3c3d3b; border-top-style:dashed }
+  .time { margin-top:16px; gap:18px; border-top:1px solid #d2d1cb; padding-top:16px }
+  .time label { font-size:14px }
+  .time input { flex:1; min-width:55px }
+  #time { text-align:right; min-width:85px }
+  #phase::-webkit-slider-thumb { background:#b03823 }
+  #phase::-moz-range-thumb { background:#b03823 }
+  #summary { max-width:none; margin-top:14px; font-size:15px }
+  #warning { align-self:center; max-width:440px }
+  .detail { padding:35px 0; display:grid; grid-template-columns:1fr 1fr; gap:8%; border-bottom:1px solid }
+  .detail p { font-size:15px; margin-top:11px }
+  .readings { flex-wrap:wrap; font-size:15px; margin-top:16px; gap:6px 16px }
+  .readings b { font-weight:500 }
+  .components { margin-top:18px }
+  dl div { padding:11px 0; border-bottom:1px solid #d2d1cb }
+  dt { font-size:15px }
+  dd { text-align:right }
+  dd small { color:#63635e; font-size:15px; margin-right:8px }
   dd small:empty { display:none }
-  .card { margin-top:18px; padding:clamp(18px,3vw,32px); border:1px solid var(--line); background:white; border-radius:22px }
-  .card h2 { margin:0; font-size:20px; letter-spacing:-.5px }
-  .card p { color:#526569; margin:6px 0 16px }
-  #compare { margin-top:8px; width:100%; background:#e5f4ee; color:var(--teal) }
-  #compare:hover { background:#caecdd }
-  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; text-align:right; table-layout:fixed }
-  th,td { padding:10px 2px; border-top:1px solid var(--line); overflow-wrap:anywhere }
+  #bar { margin-top:25px; height:9px; background:#bbb9b1 }
+  #kineticBar { height:100%; display:block; background:#b03823 }
+  #kinetic { color:#a23220 }
+  #total { font-weight:bold }
+  #trigonometri { padding:36px 0 26px }
+  .trig { display:grid; grid-template-columns:1fr 1fr; gap:8%; margin-top:24px; align-items:center }
+  figure svg { touch-action:none; width:min(100%,330px); margin:auto; cursor:crosshair }
+  figcaption { text-align:center; margin-top:14px; font-size:15px }
+  .position { margin:8px 0 20px; color:#595953; font-size:15px }
+  #degrees { font:normal 45px Georgia,serif }
+  #pi { font:italic 26px Georgia,serif; margin-right:16px }
+  #comparison, .waves { border-top:1px solid #c9c8c2; margin-top:32px; padding-top:26px }
+  table { border-collapse:collapse; width:100%; text-align:right; margin-top:18px; table-layout:fixed }
+  td,th { padding:10px 0; border-bottom:1px solid #d2d1cb; overflow-wrap:anywhere }
   th:first-child { text-align:left }
-  tr > :last-child { color:var(--teal) }
-  .legend { display:flex; gap:20px; font-size:14px; font-weight:600 }
-  #chart { display:block; touch-action:pan-y; max-height:290px; margin:8px auto 0 }
-  h1 { font-size:clamp(30px,5vw,48px); line-height:1.1; letter-spacing:-.045em }
-  .intro { color:#526569; margin:10px 0 26px }
-  .eyebrow { font:600 12px/1.5 ui-monospace, monospace; color:var(--teal); text-transform:uppercase; letter-spacing:1px; margin-bottom:7px }
-  h2 { font-size:20px; margin:0 }
-  .params,.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); gap:16px; margin:24px 0 16px }
-  .params b { float:right; color:var(--teal) }
-  .components,.readings { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:15px; font-variant-numeric:tabular-nums }
-  .metrics { border-block:1px solid var(--line); padding:18px 0; color:#526569; font-size:14px }
-  .metrics b { color:var(--ink); display:block; font-size:21px; font-variant-numeric:tabular-nums }
-  .trajectory { background:#132d34; color:#dbeae7; border-radius:16px; padding:14px; margin:18px 0; font-size:13px }
-  .trajectory strong { color:#c7f892; font-size:16px; letter-spacing:0 }
-  #flight { display:block; cursor:default; touch-action:auto; margin:12px auto 0; max-width:700px }
-  #warning { color:#923009; margin-top:20px }
-  #reset { padding:12px 16px; margin-top:20px }
-  @media(max-width:540px) {
-    .trajectory { padding:10px; margin-inline:-10px; font-size:12px }
-    .metrics { gap:6px }
-    .metrics div { display:flex; justify-content:space-between; align-items:center }
-    .metrics b { font-size:16px }
-    #ticks { font-size:19px }
+  .waves { display:grid; grid-template-columns:27% 1fr; gap:6%; align-items:center }
+  .waves p { margin:12px 0; font-size:15px }
+  .waves .legend { justify-content:start }
+  #chart { cursor:crosshair; touch-action:pan-y }
+  footer { display:flex; gap:20px; justify-content:space-between; align-items:baseline; border-top:1px solid; padding:18px 0 34px; color:#56554f; font-size:14px }
+  footer a { flex-shrink:0; text-decoration:underline; text-underline-offset:3px }
+  @media(max-width:980px) {
+    main { width:93% }
+    .metrics b { font-size:22px }
+    .metrics div:not(:first-child) { padding-left:10px }
+    .metrics { font-size:13px }
+    #ticks { font-size:15px }
+    .detail,.trig { gap:4% }
   }
-  #pair, #csv { padding:12px 16px; color:white; background:var(--teal) }
-  #pair:hover, #csv:hover { background:#004c46 }
-  #otherLabel { margin-top:6px; color:#94d9ff }
-  .energy { margin:20px 0; padding-block:18px; border-block:1px solid var(--line) }
-  .energy h3 { font-size:17px; margin:0 }
-  #bar { height:12px; border-radius:6px; background:#eb865d; margin-bottom:12px; overflow:hidden }
-  #kineticBar { height:100%; background:var(--teal); display:block }
-  #kinetic { color:var(--teal) }
-  #potential { color:var(--red) }
-  @media(max-width:720px) {
-    main { margin:18px auto; max-width:490px }
-    header { margin-bottom:14px }
-    article { grid-template-columns:1fr }
-    figure { padding:16px; justify-items:center }
-    figure svg { width:min(100%,35vh) }
-    figcaption { margin-top:6px; font-size:13px }
-    section { padding:20px }
-    .steps { margin:6px 0 15px }
-    dl div { padding:10px 0 }
+  @media(max-width:800px) {
+    main { width:91% }
+    header { min-height:68px }
+    .brand { font-size:34px }
+    nav { gap:18px; margin-right:6px; font-size:14px }
+    .heading { padding:23px 0 18px; display:block }
+    .heading p { margin-top:9px }
+    #lab { grid-template-columns:1fr; gap:22px; padding:16px 0 20px }
+    .controls { padding:0; border:0; display:grid; grid-template-columns:1fr 1fr; column-gap:24px }
+    .controls .row,.controls section:first-of-type,.actions { grid-column:1/-1 }
+    .control { padding:12px 0 6px }
+    .steps { margin:0 auto 4px }
+    .actions { grid-template-columns:1fr 1fr; margin-top:14px }
+    .metrics { font-size:14px }
+    .metrics b { font-size:clamp(19px,4vw,27px) }
+    .detail,.trig,.waves { grid-template-columns:1fr; gap:30px }
+    .detail { padding:26px 0 }
+    #trigonometri { padding-top:26px }
+    .waves .legend { justify-content:center }
+    #chart { margin-bottom:12px }
+  }
+  @media(max-width:560px) {
+    header { flex-wrap:wrap; padding:11px 0; gap:12px }
+    nav { order:3; flex-basis:100%; margin:0; justify-content:start; gap:26px }
+    .heading p { font-size:14px }
+    .controls { column-gap:16px }
+    .control .measure { display:grid; gap:0 }
+    .control .measure b { font-size:16px }
+    .control .measure label { font-size:14px }
+    .actions button { padding:8px 5px; font-size:13px }
+    .metrics { font-size:12px; grid-template-columns:1fr 1.1fr 1fr; gap:3px }
+    .metrics div:not(:first-child) { padding-left:6px }
+    .metrics b { font-size:clamp(15px,4.4vw,21px) }
+    #ticks { font-size:20px }
+    #coordinate { font-size:21px }
+    #flight { margin-top:12px }
+    .time { gap:10px; flex-wrap:wrap; padding-top:10px }
+    .time input { flex-basis:100%; order:3; margin-top:0 }
+    .position,dt,table,.readings,dd small { font-size:14px }
+    .readings { gap:8px 12px }
+    #pi { font-size:22px; margin-right:8px }
+    footer { display:grid }
   }
 </style>
 </head>
 <body>
-<main>
-  <header><strong><span class="logo">θ</span> Tetha</strong><small>Mekanika klasik &nbsp; / &nbsp; 2D</small></header>
-  <h1>Dari sudut ke lintasan</h1>
-  <p class="intro">Selidiki bagaimana arah kecepatan awal memengaruhi gerak sebuah bola.</p>
-  <article>
-    <figure>
-      <svg viewBox="-175 -175 350 350" role="img" aria-label="Posisi sudut pada lingkaran satuan">
-        <defs>
-          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-            <path d="M32 0H0V32" stroke="#264249" fill="none"/>
-          </pattern>
-        </defs>
-        <rect x="-145" y="-145" width="290" height="290" fill="url(#grid)"/>
-        <circle r="128" fill="none" stroke="#759397" stroke-width="1.6"/>
-        <path d="M-145 0H145M0 -145V145" stroke="#6c878a"/>
-        <g text-anchor="middle" fill="#c2d7da" font-size="13">
-          <text y="-153">90°</text><text y="164">270°</text>
-          <text x="158" y="5">0°</text><text x="-158" y="5">180°</text>
-        </g>
-        <path id="sector" fill="#c7f892" opacity=".18"/>
-        <g stroke-width="4" stroke-linecap="round">
-          <line id="cos" stroke="#59e3ca"/>
-          <line id="sin" stroke="#ff976d"/>
-          <line id="ray" stroke="#c7f892" stroke-width="2.5"/>
-        </g>
-        <circle r="4" fill="white"/>
-        <g id="saved" visibility="hidden">
-          <line id="guide" stroke="white" stroke-width="2" stroke-dasharray="5 5"/>
-          <circle id="marker" r="10" fill="none" stroke="white" stroke-width="2"/>
-        </g>
-        <circle id="point" r="8" fill="#c7f892" stroke="#132d34" stroke-width="2"/>
-      </svg>
-      <div class="position"><span id="quadrant"></span><span id="reference"></span></div>
-      <figcaption>Geser titik hijau atau pilih sudut di lingkaran.</figcaption>
-    </figure>
-    <section>
-      <div class="eyebrow">01 &nbsp; / &nbsp; Lingkaran satuan</div>
-      <h2><label for="angle">Sudut awal</label></h2>
+<main id="awal">
+  <header>
+    <a class="brand" href="#awal">Tetha</a>
+    <nav aria-label="Bagian simulasi">
+      <a href="#lab">Lintasan</a>
+      <a href="#energi">Energi</a>
+      <a href="#trigonometri">Trigonometri</a>
+    </nav>
+    <button class="solid" id="csv">Unduh CSV</button>
+  </header>
+  <div class="heading">
+    <h1>Gerak parabola</h1>
+    <p>Gerak dua dimensi tanpa hambatan udara</p>
+  </div>
+  <section id="lab" aria-label="Simulasi gerak parabola">
+    <div class="controls">
       <div class="row">
-        <output id="degrees" for="angle"></output>
-        <div class="radians"><b id="pi"></b><span id="rad"></span></div>
+        <h2>Kondisi awal</h2>
+        <button id="reset" class="link">Atur ulang</button>
       </div>
-      <input id="angle" type="range" min="0" max="360" value="45">
+      <section class="control">
+        <form class="entry">
+          <label for="custom">Sudut awal</label>
+          <input id="custom" type="number" min="0" max="360" required inputmode="numeric" aria-label="Sudut awal dalam derajat">
+          <span>°</span>
+        </form>
+        <input id="angle" aria-label="Sudut awal" type="range" min="0" max="360" value="45">
       <div class="steps" aria-label="Sudut pilihan">
         <button>0°</button><button>30°</button><button>45°</button>
         <button>60°</button><button>90°</button><button>180°</button>
       </div>
-      <form class="entry">
-        <label for="custom">Sudut (°)</label>
-        <input id="custom" type="number" inputmode="numeric" min="0" max="360" step="1" required>
-        <button>Terapkan</button>
-      </form>
-      <dl>
-        <div class="sin"><dt>Sinus</dt><dd><small id="sine-exact"></small><span id="sine"></span></dd></div>
-        <div class="cos"><dt>Kosinus</dt><dd><small id="cosine-exact"></small><span id="cosine"></span></dd></div>
-        <div><dt>Tangen</dt><dd><small id="tangent-exact"></small><span id="tangent"></span></dd></div>
-      </dl>
-      <button id="compare">Simpan sebagai pembanding</button>
-    </section>
-  </article>
-  <section id="comparison" class="card" hidden>
-    <h2>Perbandingan sudut</h2>
-    <p>Lingkaran putih menandai sudut yang disimpan.</p>
-    <table>
-      <thead><tr><th>Nilai</th><th id="stored"></th><th id="active"></th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </section>
-  <section id="lab" class="card">
-    <div class="eyebrow">02 &nbsp; / &nbsp; Kinematika</div>
-    <h2>Gerak parabola</h2>
-    <p>Bayangkan sebuah bola dilempar dari permukaan datar tanpa hambatan udara. Atur sudut di atas, lalu amati geraknya hingga kembali ke tanah.</p>
-    <button id="pair">Bandingkan 30° dan 60°</button>
-    <div class="params">
-      <label for="speed">Kelajuan awal <b id="speedValue"></b>
+      </section>
+      <section class="control">
+        <div class="measure"><label for="speed">Kelajuan awal</label><b id="speedValue"></b></div>
         <input id="speed" type="range" min="1" max="30" step="0.5" value="10">
-      </label>
-      <label for="gravity">Gravitasi <b id="gravityValue"></b>
+      </section>
+      <section class="control">
+        <div class="measure"><label for="gravity">Gravitasi</label><b id="gravityValue"></b></div>
         <input id="gravity" type="range" min="1" max="25" step="0.01" value="9.81">
-      </label>
+      </section>
+      <div class="actions">
+        <button id="compare">Simpan sebagai pembanding</button>
+        <button id="pair">Bandingkan 30° dan 60°</button>
+      </div>
     </div>
-    <div class="components">
-      <span class="cos">v₀ₓ = v₀ cos θ = <b id="vx"></b></span>
-      <span class="sin">v₀ᵧ = v₀ sin θ = <b id="vy"></b></span>
-    </div>
-    <p id="warning" role="status" hidden>Pilih sudut lebih dari 0° dan kurang dari 180° agar bola bergerak ke atas. Kondisi awal ini tidak menghasilkan lintasan di atas tanah.</p>
+    <p id="warning" role="status" hidden>Pilih sudut di antara 0° dan 180° agar bola bergerak ke atas. Untuk sudut lainnya, Anda tetap bisa memeriksa nilai trigonometri di bawah.</p>
     <div id="experiment">
       <div class="metrics">
         <div>Waktu terbang<b id="duration"></b></div>
         <div>Tinggi maksimum<b id="height"></b></div>
         <div>Jangkauan<b id="range"></b></div>
       </div>
-      <div class="trajectory">
-        <div class="row"><strong id="angleLabel"></strong><span>Skala x dan y sama</span></div>
-        <div id="otherLabel" hidden></div>
         <svg id="flight" viewBox="-25 -25 650 370" role="img" aria-label="Lintasan bola dalam meter">
           <defs>
             <pattern id="mesh" x="60" y="20" width="65" height="65" patternUnits="userSpaceOnUse">
-              <path d="M65 0H0V65" stroke="#446269" fill="none"/>
+              <path d="M65 0H0V65" stroke="#dedbd4" fill="none"/>
             </pattern>
           </defs>
-          <rect x="60" y="20" width="520" height="260" fill="url(#mesh)" stroke="#36535a"/>
-          <g id="ticks" fill="#dbeae7" font-size="13"></g>
-          <path id="axis" stroke="#87adae" fill="none"/>
-          <path id="other" stroke="#94d9ff" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
-          <path id="parabola" stroke="#c7f892" stroke-width="3" fill="none"/>
-          <circle id="ball" r="7" fill="#ffa277" stroke="#132d34" stroke-width="2"/>
+          <rect x="60" y="20" width="520" height="260" fill="url(#mesh)" stroke="#d6d4cd"/>
+          <g id="ticks" fill="#565550" font-size="13"></g>
+          <path id="axis" stroke="#64635d" fill="none"/>
+          <path id="other" stroke="#43423e" stroke-width="2.4" stroke-dasharray="8 6" fill="none"/>
+          <path id="parabola" stroke="#b03823" stroke-width="2.4" fill="none"/>
+          <path id="projection" stroke="#918f86" stroke-dasharray="3 3" fill="none"/>
+          <text id="coordinate" fill="#252420" font-family="Georgia,serif" text-anchor="middle" stroke="#fbfaf7" stroke-width="5" paint-order="stroke"></text>
+          <circle id="ball" r="7" fill="#b03823" stroke="#fbfaf7" stroke-width="2"/>
         </svg>
+      <div class="legend"><span id="angleLabel"></span><span id="otherLabel" hidden></span></div>
+      <div class="time">
+        <label for="phase">Waktu pengamatan</label>
+        <input id="phase" type="range" min="0" max="100" value="50">
+        <b id="time"></b>
       </div>
       <p id="summary" hidden></p>
-      <label class="row" for="phase">Waktu pengamatan <b id="time"></b></label>
-      <input id="phase" type="range" min="0" max="100" value="50">
-      <div class="readings"><span id="locationX"></span><span id="locationY"></span><span id="vertical"></span></div>
-      <div class="energy">
-        <h3>Energi per satuan massa</h3>
-        <p>Selama bola bergerak, energi kinetik dan potensial saling bertukar. Jumlahnya tetap jika hambatan udara diabaikan.</p>
+    </div>
+  </section>
+  <section class="detail" id="energi">
+    <div>
+      <h2>Kecepatan</h2>
+      <dl class="components">
+        <div><dt>Horizontal awal</dt><dd id="vx"></dd></div>
+        <div><dt>Vertikal awal</dt><dd id="vy"></dd></div>
+      </dl>
+      <div class="readings" id="positionData"><span id="locationX"></span><span id="locationY"></span><span id="vertical"></span></div>
+    </div>
+    <div>
+      <h2>Energi</h2>
+      <p id="energyNote">Saat bola naik, energi kinetik berubah menjadi energi potensial. Jumlah keduanya per kilogram tetap selama gerak berlangsung.</p>
+      <div id="energyData">
         <div id="bar"><span id="kineticBar"></span></div>
         <div class="readings"><b id="kinetic"></b><b id="potential"></b><b id="total"></b></div>
       </div>
-      <button id="csv">Unduh data CSV</button>
     </div>
-    <button id="reset">Kembali ke kondisi awal</button>
   </section>
-  <section class="card">
-    <div class="eyebrow">03 &nbsp; / &nbsp; Trigonometri</div>
-    <h2>Grafik satu putaran</h2>
-    <p>Pilih titik pada grafik untuk mengubah sudut.</p>
-    <div class="legend"><span class="sin">● Sinus</span><span class="cos">◆ Kosinus</span></div>
+  <section id="trigonometri">
+    <h2>Lingkaran satuan</h2>
+    <div class="trig">
+      <figure>
+      <svg id="unit" viewBox="-175 -175 350 350" role="img" aria-label="Posisi sudut pada lingkaran satuan">
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M32 0H0V32" stroke="#dfddd7" fill="none"/>
+          </pattern>
+        </defs>
+        <rect x="-145" y="-145" width="290" height="290" fill="url(#grid)"/>
+        <circle r="128" fill="none" stroke="#4d4c48" stroke-width="1.6"/>
+        <path d="M-145 0H145M0 -145V145" stroke="#8f8c85"/>
+        <g text-anchor="middle" fill="#393832" font-size="15">
+          <text y="-153">90°</text><text y="164">270°</text>
+          <text x="158" y="5">0°</text><text x="-158" y="5">180°</text>
+        </g>
+        <path id="sector" fill="#b03823" opacity=".18"/>
+        <g stroke-width="3" stroke-linecap="round">
+          <line stroke-dasharray="6 4" id="cos" stroke="#20201e"/>
+          <line id="sin" stroke="#b03823"/>
+          <line id="ray" stroke="#b03823" stroke-width="2.5"/>
+        </g>
+        <circle r="4" fill="#20201e"/>
+        <g id="saved" visibility="hidden">
+          <line id="guide" stroke="#6a6861" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle id="marker" r="10" fill="none" stroke="#6a6861" stroke-width="2"/>
+        </g>
+        <circle id="point" r="8" fill="#b03823" stroke="#fbfaf7" stroke-width="2"/>
+      </svg>
+        <figcaption>Seret titik pada lingkaran untuk mengubah sudut awal.</figcaption>
+      </figure>
+      <div>
+        <div class="row">
+          <output id="degrees" for="angle"></output>
+          <div><b id="pi"></b><span id="rad"></span></div>
+        </div>
+        <div class="position"><span id="quadrant"></span><span id="reference"></span></div>
+      <dl>
+        <div class="sin"><dt>Sinus</dt><dd><small id="sine-exact"></small><span id="sine"></span></dd></div>
+        <div class="cos"><dt>Kosinus</dt><dd><small id="cosine-exact"></small><span id="cosine"></span></dd></div>
+        <div><dt>Tangen</dt><dd><small id="tangent-exact"></small><span id="tangent"></span></dd></div>
+      </dl>
+      </div>
+    </div>
+    <section id="comparison" hidden>
+      <h3>Perbandingan sudut</h3>
+      <table>
+        <thead><tr><th>Nilai</th><th id="stored"></th><th id="active"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <div class="waves">
+      <div>
+        <h3>Grafik satu putaran</h3>
+        <p>Pilih posisi pada grafik untuk melihat nilai sinus dan kosinus pada sudut tersebut.</p>
+        <div class="legend"><span>Sinus</span><span>Kosinus</span></div>
+      </div>
     <svg id="chart" viewBox="-20 -14 402 154" role="img" aria-label="Grafik sinus dan kosinus dari 0 hingga 360 derajat">
-      <path d="M0 0H360M0 60H360M0 120H360M0 0V120M90 0V120M180 0V120M270 0V120M360 0V120" fill="none" stroke="#d5dfdc"/>
-      <g font-size="11" fill="#526569" text-anchor="middle">
+      <path d="M0 0H360M0 60H360M0 120H360M0 0V120M90 0V120M180 0V120M270 0V120M360 0V120" fill="none" stroke="#d7d5ce"/>
+      <g font-size="11" fill="#464541" text-anchor="middle">
         <text x="-11" y="4">1</text><text x="-11" y="64">0</text><text x="-11" y="124">−1</text>
         <text y="136">0°</text><text x="90" y="136">90°</text><text x="180" y="136">180°</text>
         <text x="270" y="136">270°</text><text x="360" y="136">360°</text>
       </g>
-      <path id="waveS" fill="none" stroke="var(--red)" stroke-width="1.6"/>
-      <path id="waveC" fill="none" stroke="var(--teal)" stroke-width="1.6"/>
+      <path id="waveS" fill="none" stroke="#b03823" stroke-width="1.6"/>
+      <path id="waveC" stroke-dasharray="5 3" fill="none" stroke="#22221f" stroke-width="1.6"/>
       <g id="cursor">
-        <path d="M0 -5V124" stroke="#162b34" stroke-dasharray="3 2"/>
-        <circle id="dotS" r="4" fill="var(--red)" stroke="white"/>
-        <path id="dotC" d="M0 -5L5 0L0 5L-5 0Z" fill="var(--teal)" stroke="white"/>
+        <path d="M0 -5V124" stroke="#56554f" stroke-dasharray="3 2"/>
+        <circle id="dotS" r="4" fill="#b03823" stroke="white"/>
+        <path id="dotC" d="M0 -5L5 0L0 5L-5 0Z" fill="#22221f" stroke="white"/>
       </g>
     </svg>
+    </div>
   </section>
-  <footer>Model ideal dengan gravitasi konstan. Hasil pada layar dibulatkan hingga empat angka desimal.</footer>
+  <footer><span>Besaran ditampilkan dalam satuan SI dengan pembulatan hingga empat angka desimal.</span><a href="#awal">Kembali ke atas</a></footer>
 </main>
 <script>
   const byId = id => document.getElementById(id);
   const angle = byId('angle');
-  const plot = document.querySelector('svg');
+  const plot = byId('unit');
   const buttons = document.querySelectorAll('.steps button');
   const decimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 4 });
   const format = n => decimal.format(Math.abs(n) < 1e-10 ? 0 : n);
@@ -258,6 +336,12 @@
   document.querySelector('.entry').addEventListener('submit', event => {
     event.preventDefault();
     draw(byId('custom').valueAsNumber);
+  });
+
+  const custom = byId('custom');
+  custom.addEventListener('change', () => {
+    if (custom.validity.valid) draw(custom.valueAsNumber);
+    else custom.value = angle.value;
   });
 
   function piFraction(deg) {
@@ -389,18 +473,28 @@
   function drawFlight(deg) {
     const v = speed.valueAsNumber, g = gravity.valueAsNumber;
     const model = launch(deg, v, g);
+    speed.setAttribute('aria-valuetext', format(v) + ' meter per detik');
+    gravity.setAttribute('aria-valuetext', format(g) + ' meter per detik kuadrat');
     put('speedValue', format(v) + ' m/s');
     put('gravityValue', format(g) + ' m/s²');
     put('vx', format(model.vx) + ' m/s');
     put('vy', format(model.vy) + ' m/s');
     byId('warning').hidden = model.duration > 0;
-    byId('experiment').hidden = !model.duration;
+    byId('csv').disabled = !model.duration;
+    byId('flight').setAttribute('aria-label', 'Lintasan bola pada ' + deg + ' derajat. Jangkauan '
+      + format(Math.abs(model.dx)) + ' meter, tinggi maksimum ' + format(model.height) + ' meter.');
+    for (const id of ['experiment', 'positionData', 'energyData']) {
+      byId(id).hidden = !model.duration;
+    }
+    put('energyNote', model.duration
+      ? 'Saat bola naik, energi kinetik berubah menjadi energi potensial. Jumlah keduanya per kilogram tetap selama gerak berlangsung.'
+      : 'Pilih sudut di antara 0° dan 180° untuk mengamati perubahan energi selama penerbangan.');
     if (!model.duration) return;
 
     put('duration', format(model.duration) + ' s');
     put('height', format(model.height) + ' m');
     put('range', format(Math.abs(model.dx)) + ' m');
-    put('angleLabel', 'θ = ' + deg + '°');
+    put('angleLabel', 'Lintasan ' + deg + '°');
     const other = comparison ? launch(comparison.deg, v, g) : null;
     const both = other && other.duration > 0;
     const minX = Math.min(0, model.dx, both ? other.dx : 0);
@@ -418,7 +512,7 @@
     byId('otherLabel').hidden = !both;
     byId('summary').hidden = !comparison;
     if (both) {
-      put('otherLabel', 'Garis putus-putus · ' + other.deg + '°');
+      put('otherLabel', 'Pembanding ' + other.deg + '°');
       put('summary', 'Pada ' + other.deg + '°, waktu terbang ' + format(other.duration)
         + ' s, tinggi maksimum ' + format(other.height) + ' m, dan jangkauan '
         + format(Math.abs(other.dx)) + ' m. Kedua lintasan memakai kelajuan awal dan gravitasi yang sama.');
@@ -426,8 +520,14 @@
       put('summary', 'Sudut pembanding tidak menghasilkan lintasan di atas tanah.');
     }
     const point = sample(model, phase.valueAsNumber/100);
-    byId('ball').setAttribute('cx', X(point.x));
-    byId('ball').setAttribute('cy', Y(point.y));
+    const px = X(point.x), py = Y(point.y);
+    byId('projection').setAttribute('d', 'M' + X(0) + ' ' + py + 'H' + px + 'V280');
+    const coordinate = byId('coordinate');
+    coordinate.setAttribute('x', Math.min(490, Math.max(150, px)));
+    coordinate.setAttribute('y', py - 18);
+    coordinate.textContent = '(' + format(+point.x.toFixed(2)) + ' m, ' + format(+point.y.toFixed(2)) + ' m)';
+    byId('ball').setAttribute('cx', px);
+    byId('ball').setAttribute('cy', py);
     const {kinetic, potential, total} = energy(model, point);
     byId('kineticBar').style.width = (100 * kinetic / total) + '%';
     put('kinetic', 'Kinetik ' + format(kinetic) + ' J/kg');
@@ -439,6 +539,29 @@
     put('locationY', 'y = ' + format(point.y) + ' m');
     put('vertical', 'vᵧ = ' + format(point.vertical) + ' m/s');
   }
+
+  const flight = byId('flight');
+  function observe(event) {
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(flight.getScreenCTM().inverse());
+    const path = byId('parabola');
+    const start = path.getPointAtLength(0), end = path.getPointAtLength(path.getTotalLength());
+    if (Math.abs(end.x - start.x) < 0.01) {
+      const peak = path.getPointAtLength(path.getTotalLength()/2);
+      const progress = Math.sqrt(Math.min(1, Math.max(0, (point.y - peak.y) / (start.y - peak.y))));
+      phase.value = Math.round(50 * (1 + (phase.valueAsNumber > 50 ? progress : -progress)));
+      drawFlight(angle.valueAsNumber);
+      return;
+    }
+    phase.value = Math.round(100 * (point.x - start.x) / (end.x - start.x));
+    drawFlight(angle.valueAsNumber);
+  }
+  flight.addEventListener('pointerdown', event => {
+    flight.setPointerCapture(event.pointerId);
+    observe(event);
+  });
+  flight.addEventListener('pointermove', event => {
+    if (flight.hasPointerCapture(event.pointerId)) observe(event);
+  });
 
   for (const input of [speed, gravity, phase]) {
     input.addEventListener('input', () => drawFlight(angle.valueAsNumber));
@@ -462,7 +585,7 @@
     draw(60);
     phase.value = 50;
     drawFlight(60);
-    byId('lab').scrollIntoView({block:'start'});
+    byId('experiment').scrollIntoView({block:'nearest'});
   });
 
   function csvData() {
@@ -525,9 +648,13 @@
   }
 
   function selectPoint(event) {
+    const top = plot.getBoundingClientRect().top;
     const pos = new DOMPoint(event.clientX, event.clientY).matrixTransform(plot.getScreenCTM().inverse());
     if (Math.hypot(pos.x, pos.y) < 5) return;
     draw(Math.round((Math.atan2(-pos.y, pos.x) * 180 / Math.PI + 360) % 360) % 360);
+    // Keep the circle under the pointer when the flight panel changes height.
+    const shift = plot.getBoundingClientRect().top - top;
+    if (Math.abs(shift) > 0.5) window.scrollBy(0, shift);
   }
   plot.addEventListener('pointerdown', event => {
     plot.setPointerCapture(event.pointerId);

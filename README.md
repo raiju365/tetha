@@ -1,6 +1,6 @@
-# θ Tetha · Laboratorium gerak parabola
+# Tetha
 
-**Mekanika klasik** · Simulasi dua dimensi · Satuan SI · Ekspor CSV
+Simulasi interaktif gerak parabola dalam dua dimensi. Anda dapat mengubah sudut, kelajuan awal, dan gravitasi, lalu mengunduh data lintasan untuk dianalisis.
 
 Mengapa dua bola yang dilempar dengan kelajuan sama pada sudut **30° dan 60°** bisa mendarat di titik yang sama? Tetha menghubungkan lingkaran satuan dengan persamaan gerak agar Anda dapat menelusuri jawabannya, mulai dari arah kecepatan awal hingga perubahan energi selama bola berada di udara.
 
@@ -8,19 +8,19 @@ Mengapa dua bola yang dilempar dengan kelajuan sama pada sudut **30° dan 60°**
 
 *Gambar 1. Perhitungan analitik untuk kelajuan awal 10 m/s dan percepatan gravitasi 9,81 m/s². Kedua sumbu menggunakan skala yang sama.*
 
-[Mulai simulasi](#mulai-simulasi) · [Eksperimen](#eksperimen-sudut-berkomplemen) · [Model fisika](#model-fisika) · [Data CSV](docs/sudut-30-60.csv) · [Pengujian](#pengujian)
+[Mulai simulasi](#mulai-simulasi)  |  [Eksperimen](#eksperimen-sudut-berkomplemen)  |  [Model fisika](#model-fisika)  |  [Data CSV](docs/sudut-30-60.csv)  |  [Pengujian](#pengujian)
 
 ## Mulai simulasi
 
 1. Buka [index.html](index.html), lalu pilih **Download raw file**.
 2. Buka berkas yang sudah diunduh di peramban. Seluruh simulasi berjalan secara lokal dan dapat digunakan tanpa koneksi internet.
-3. Geser titik hijau pada lingkaran atau masukkan sudut dalam derajat. Pada bagian **Gerak parabola**, atur kelajuan awal dan percepatan gravitasi.
+3. Di bagian **Kondisi awal**, pilih sudut atau ketik nilainya dalam derajat, lalu tekan Enter. Geser kontrol **Kelajuan awal** dan **Gravitasi** untuk melihat pengaruhnya pada lintasan.
 
-Tetha menampilkan komponen kecepatan awal, waktu terbang, tinggi maksimum, dan jangkauan. Geser **Waktu pengamatan** untuk melihat posisi bola serta perubahan energi kinetik dan potensial sepanjang lintasan.
+Tetha menampilkan komponen kecepatan awal, waktu terbang, tinggi maksimum, dan jangkauan. Geser **Waktu pengamatan** atau pilih titik pada grafik lintasan untuk memeriksa posisi bola dan perubahan energinya. Di bagian **Trigonometri**, Anda juga bisa menyeret titik pada lingkaran satuan untuk mengatur sudut.
 
 ## Eksperimen sudut berkomplemen
 
-Pilih **Kembali ke kondisi awal**, kemudian **Bandingkan 30° dan 60°**. Pertahankan kelajuan awal 10 m/s dan gravitasi 9,81 m/s². Garis utuh menunjukkan lintasan 60°, sedangkan garis putus-putus menunjukkan lintasan 30°. Untuk mencoba pasangan lain, pilih sudut pertama, tekan **Simpan sebagai pembanding**, lalu pilih sudut kedua.
+Pilih **Atur ulang**, kemudian **Bandingkan 30° dan 60°**. Pertahankan kelajuan awal 10 m/s dan gravitasi 9,81 m/s². Garis utuh menunjukkan lintasan 60°, sedangkan garis putus-putus menunjukkan lintasan 30°. Untuk mencoba pasangan lain, pilih sudut pertama, tekan **Simpan sebagai pembanding**, lalu pilih sudut kedua.
 
 | Sudut awal | Waktu terbang (s) | Tinggi maksimum (m) | Jangkauan (m) |
 | ---: | ---: | ---: | ---: |
@@ -58,8 +58,9 @@ $$
 
 Untuk lemparan ke kanan, sudut $\theta$ dan $90^\circ-\theta$ menghasilkan jangkauan yang sama karena $\sin(180^\circ-2\theta)=\sin(2\theta)$. Jangkauan mencapai maksimum pada 45° dalam kondisi model ini.
 
-> [!NOTE]
-> Lingkaran satuan mencakup 0° hingga 360°. Lintasan di atas tanah hanya muncul ketika komponen kecepatan awal vertikal positif, yaitu untuk sudut di antara 0° dan 180°, tanpa menyertakan kedua batasnya. Pada 90° bola bergerak vertikal. Untuk sudut lebih dari 90° dan kurang dari 180°, posisi horizontal bernilai negatif, sedangkan jangkauan tetap dinyatakan sebagai jarak.
+#### Batas model
+
+Lingkaran satuan mencakup 0° hingga 360°. Lintasan di atas tanah hanya muncul ketika komponen kecepatan awal vertikal positif, yaitu untuk sudut di antara 0° dan 180°, tanpa menyertakan kedua batasnya. Pada 90°, bola bergerak vertikal. Untuk sudut lebih dari 90° dan kurang dari 180°, posisi horizontal bernilai negatif, sedangkan jangkauan tetap dinyatakan sebagai jarak.
 
 ### Pemeriksaan energi
 
@@ -73,7 +74,7 @@ Untuk kelajuan awal 10 m/s, jumlahnya selalu **50 J/kg**. Di puncak lintasan 60�
 
 ## Data dan metode
 
-Tetha menghitung posisi langsung dari persamaan analitik. Tombol **Unduh data CSV** menghasilkan 101 sampel per sudut, dari waktu awal hingga bola mendarat, dengan selang waktu $T/100$. Setiap lintasan memiliki waktu terbang sendiri. Gunakan kolom `t_s` saat membandingkan waktu absolut.
+Tetha menghitung posisi langsung dari persamaan analitik. Tombol **Unduh CSV** menghasilkan 101 sampel per sudut, dari waktu awal hingga bola mendarat, dengan selang waktu $T/100$. Setiap lintasan memiliki waktu terbang sendiri. Gunakan kolom `t_s` saat membandingkan waktu absolut.
 
 [Contoh data simulasi 30° dan 60°](docs/sudut-30-60.csv) memuat 202 baris data. Berkas menggunakan koma sebagai pemisah kolom dan titik sebagai tanda desimal. Angka pada layar dibulatkan hingga empat tempat desimal.
 
@@ -100,5 +101,7 @@ python -m unittest discover -s tests -v
 
 ## Referensi
 
-- Ling, S. J., Sanny, J., & Moebs, W. (2016). *University Physics Volume 1*. OpenStax. [§4.3 Projectile Motion](https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion).
-- Ling, S. J., Sanny, J., & Moebs, W. (2016). *University Physics Volume 1*. OpenStax. [§8.3 Conservation of Energy](https://openstax.org/books/university-physics-volume-1/pages/8-3-conservation-of-energy).
+Persamaan gerak dan energi dalam simulasi ini mengikuti pembahasan dalam *University Physics Volume 1* karya Samuel J. Ling, Jeff Sanny, dan William Moebs (OpenStax, 2016).
+
+- [Bagian 4.3, Projectile Motion](https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion)
+- [Bagian 8.3, Conservation of Energy](https://openstax.org/books/university-physics-volume-1/pages/8-3-conservation-of-energy)
