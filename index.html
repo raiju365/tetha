@@ -40,6 +40,8 @@
   .entry button { background:var(--teal); color:white; flex:0 0 auto; padding:10px 14px }
   .steps { margin-bottom:0 }
   :focus-visible { outline:3px solid #ce6908; outline-offset:3px }
+  .radians { text-align:right; display:grid; line-height:1.35 }
+  #pi { font-weight:600; font-size:18px; color:var(--teal) }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -86,7 +88,7 @@
       <h1><label for="angle">Besar sudut</label></h1>
       <div class="row">
         <output id="degrees" for="angle"></output>
-        <span id="rad"></span>
+        <div class="radians"><b id="pi"></b><span id="rad"></span></div>
       </div>
       <input id="angle" type="range" min="0" max="360" value="45">
       <div class="steps" aria-label="Sudut pilihan">
@@ -120,8 +122,18 @@
     draw(byId('custom').valueAsNumber);
   });
 
+  function piFraction(deg) {
+    if (deg === 0) return '0';
+    let a = deg, b = 180;
+    while (b) [a, b] = [b, a % b];
+    const numerator = deg / a, denominator = 180 / a;
+    return (numerator === 1 ? '' : numerator) + 'π' +
+      (denominator === 1 ? '' : '/' + denominator);
+  }
+
   function draw(deg) {
     angle.value = deg;
+    byId('pi').textContent = piFraction(deg);
     byId('custom').value = deg;
     angle.setAttribute('aria-valuetext', deg + ' derajat');
     const radians = deg * Math.PI / 180;
