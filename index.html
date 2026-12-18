@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tetha · Lingkaran satuan</title>
+<title>Tetha · Laboratorium mekanika</title>
 <style>
   * { box-sizing: border-box }
   :root { --ink:#162b34; --teal:#006d65; --red:#b94522; --line:#d5dfdc }
@@ -57,6 +57,27 @@
   tr > :last-child { color:var(--teal) }
   .legend { display:flex; gap:20px; font-size:14px; font-weight:600 }
   #chart { display:block; touch-action:pan-y; max-height:290px; margin:8px auto 0 }
+  h1 { font-size:clamp(30px,5vw,48px); line-height:1.1; letter-spacing:-.045em }
+  .intro { color:#526569; margin:10px 0 26px }
+  .eyebrow { font:600 12px/1.5 ui-monospace, monospace; color:var(--teal); text-transform:uppercase; letter-spacing:1px; margin-bottom:7px }
+  h2 { font-size:20px; margin:0 }
+  .params,.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); gap:16px; margin:24px 0 16px }
+  .params b { float:right; color:var(--teal) }
+  .components,.readings { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:15px; font-variant-numeric:tabular-nums }
+  .metrics { border-block:1px solid var(--line); padding:18px 0; color:#526569; font-size:14px }
+  .metrics b { color:var(--ink); display:block; font-size:21px; font-variant-numeric:tabular-nums }
+  .trajectory { background:#132d34; color:#dbeae7; border-radius:16px; padding:14px; margin:18px 0; font-size:13px }
+  .trajectory strong { color:#c7f892; font-size:16px; letter-spacing:0 }
+  #flight { display:block; cursor:default; touch-action:auto; margin:12px auto 0; max-width:700px }
+  #warning { color:#923009; margin-top:20px }
+  #reset { padding:12px 16px; margin-top:20px }
+  @media(max-width:540px) {
+    .trajectory { padding:10px; margin-inline:-10px; font-size:12px }
+    .metrics { gap:6px }
+    .metrics div { display:flex; justify-content:space-between; align-items:center }
+    .metrics b { font-size:16px }
+    #ticks { font-size:19px }
+  }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -72,7 +93,9 @@
 </head>
 <body>
 <main>
-  <header><strong><span class="logo">θ</span> Tetha</strong><small>Lingkaran satuan</small></header>
+  <header><strong><span class="logo">θ</span> Tetha</strong><small>Mekanika klasik &nbsp; / &nbsp; 2D</small></header>
+  <h1>Dari sudut ke lintasan</h1>
+  <p class="intro">Selidiki bagaimana arah kecepatan awal memengaruhi gerak sebuah bola.</p>
   <article>
     <figure>
       <svg viewBox="-175 -175 350 350" role="img" aria-label="Posisi sudut pada lingkaran satuan">
@@ -105,7 +128,8 @@
       <figcaption>Geser titik hijau atau pilih sudut di lingkaran.</figcaption>
     </figure>
     <section>
-      <h1><label for="angle">Besar sudut</label></h1>
+      <div class="eyebrow">01 &nbsp; / &nbsp; Lingkaran satuan</div>
+      <h2><label for="angle">Sudut awal</label></h2>
       <div class="row">
         <output id="degrees" for="angle"></output>
         <div class="radians"><b id="pi"></b><span id="rad"></span></div>
@@ -136,7 +160,52 @@
       <tbody></tbody>
     </table>
   </section>
+  <section id="lab" class="card">
+    <div class="eyebrow">02 &nbsp; / &nbsp; Kinematika</div>
+    <h2>Gerak parabola</h2>
+    <p>Bayangkan sebuah bola dilempar dari permukaan datar tanpa hambatan udara. Atur sudut di atas, lalu amati geraknya hingga kembali ke tanah.</p>
+    <div class="params">
+      <label for="speed">Kelajuan awal <b id="speedValue"></b>
+        <input id="speed" type="range" min="1" max="30" step="0.5" value="10">
+      </label>
+      <label for="gravity">Gravitasi <b id="gravityValue"></b>
+        <input id="gravity" type="range" min="1" max="25" step="0.01" value="9.81">
+      </label>
+    </div>
+    <div class="components">
+      <span class="cos">v₀ₓ = v₀ cos θ = <b id="vx"></b></span>
+      <span class="sin">v₀ᵧ = v₀ sin θ = <b id="vy"></b></span>
+    </div>
+    <p id="warning" role="status" hidden>Pilih sudut lebih dari 0° dan kurang dari 180° agar bola bergerak ke atas. Kondisi awal ini tidak menghasilkan lintasan di atas tanah.</p>
+    <div id="experiment">
+      <div class="metrics">
+        <div>Waktu terbang<b id="duration"></b></div>
+        <div>Tinggi maksimum<b id="height"></b></div>
+        <div>Jangkauan<b id="range"></b></div>
+      </div>
+      <div class="trajectory">
+        <div class="row"><strong id="angleLabel"></strong><span>Skala x dan y sama</span></div>
+        <svg id="flight" viewBox="-25 -25 650 370" role="img" aria-label="Lintasan bola dalam meter">
+          <defs>
+            <pattern id="mesh" x="60" y="20" width="65" height="65" patternUnits="userSpaceOnUse">
+              <path d="M65 0H0V65" stroke="#446269" fill="none"/>
+            </pattern>
+          </defs>
+          <rect x="60" y="20" width="520" height="260" fill="url(#mesh)" stroke="#36535a"/>
+          <g id="ticks" fill="#dbeae7" font-size="13"></g>
+          <path id="axis" stroke="#87adae" fill="none"/>
+          <path id="parabola" stroke="#c7f892" stroke-width="3" fill="none"/>
+          <circle id="ball" r="7" fill="#ffa277" stroke="#132d34" stroke-width="2"/>
+        </svg>
+      </div>
+      <label class="row" for="phase">Waktu pengamatan <b id="time"></b></label>
+      <input id="phase" type="range" min="0" max="100" value="50">
+      <div class="readings"><span id="locationX"></span><span id="locationY"></span><span id="vertical"></span></div>
+    </div>
+    <button id="reset">Kembali ke kondisi awal</button>
+  </section>
   <section class="card">
+    <div class="eyebrow">03 &nbsp; / &nbsp; Trigonometri</div>
     <h2>Grafik satu putaran</h2>
     <p>Pilih titik pada grafik untuk mengubah sudut.</p>
     <div class="legend"><span class="sin">● Sinus</span><span class="cos">◆ Kosinus</span></div>
@@ -156,7 +225,7 @@
       </g>
     </svg>
   </section>
-  <footer>Garis oranye menunjukkan sinus, garis toska menunjukkan kosinus. Nilai dibulatkan hingga empat desimal.</footer>
+  <footer>Model ideal dengan gravitasi konstan. Hasil pada layar dibulatkan hingga empat angka desimal.</footer>
 </main>
 <script>
   const byId = id => document.getElementById(id);
@@ -254,8 +323,93 @@
     draw(Math.min(360, Math.max(0, Math.round(pos.x))));
   });
 
+  const speed = byId('speed');
+  const gravity = byId('gravity');
+  const phase = byId('phase');
+  const put = (id, text) => { byId(id).textContent = text; };
+
+  // Bidang datar, y(0) = 0, percepatan (0, −g). Semua besaran dalam SI.
+  function launch(deg, v, g) {
+    const theta = deg * Math.PI / 180;
+    const vx = deg % 180 === 90 ? 0 : v * Math.cos(theta);
+    const vy = deg % 180 === 0 ? 0 : v * Math.sin(theta);
+    const duration = 2 * Math.max(0, vy) / g;
+    const height = duration * vy / 4;
+    return {deg, v, g, vx, vy, duration, height, dx:vx * duration};
+  }
+
+  function sample(model, fraction) {
+    const {vx, vy, duration, g} = model;
+    const t = fraction * duration;
+    return {t, x:vx * t, y:fraction === 1 ? 0 : t * (vy - g*t/2), vertical:vy - g*t};
+  }
+
+  function setAxes(left, span) {
+    const ticks = byId('ticks');
+    ticks.replaceChildren();
+    function tick(x, y, label, align) {
+      const node = document.createElementNS(ticks.namespaceURI, 'text');
+      node.setAttribute('x', x);
+      node.setAttribute('y', y);
+      node.setAttribute('text-anchor', align);
+      node.textContent = label;
+      ticks.append(node);
+    }
+    const label = n => format(Number(n.toPrecision(3)));
+    for (let i = 0; i <= 4; i++) {
+      tick(60 + 130*i, 300, label(left + span*i/4), 'middle');
+      tick(53, 284 - 65*i, label(span*i/8), 'end');
+    }
+    tick(53, -4, 'y (m)', 'end');
+    tick(590, 330, 'x (m)', 'end');
+    byId('axis').setAttribute('d', 'M60 280H580M' + (60 - left*520/span) + ' 280V20');
+  }
+
+  function drawFlight(deg) {
+    const v = speed.valueAsNumber, g = gravity.valueAsNumber;
+    const model = launch(deg, v, g);
+    put('speedValue', format(v) + ' m/s');
+    put('gravityValue', format(g) + ' m/s²');
+    put('vx', format(model.vx) + ' m/s');
+    put('vy', format(model.vy) + ' m/s');
+    byId('warning').hidden = model.duration > 0;
+    byId('experiment').hidden = !model.duration;
+    if (!model.duration) return;
+
+    put('duration', format(model.duration) + ' s');
+    put('height', format(model.height) + ' m');
+    put('range', format(Math.abs(model.dx)) + ' m');
+    put('angleLabel', 'θ = ' + deg + '°');
+    const span = v*v/g;
+    const left = model.vx < 0 ? -span : model.vx === 0 ? -span/2 : 0;
+    const X = x => 60 + 520*(x-left)/span;
+    const Y = y => 280 - 520*y/span;
+    setAxes(left, span);
+    // Kontrol Bézier pada dua kali tinggi puncak menghasilkan parabola eksak.
+    const curve = m => 'M' + X(0) + ' 280Q' + X(m.dx/2) + ' ' + Y(2*m.height) + ' ' + X(m.dx) + ' 280';
+    byId('parabola').setAttribute('d', curve(model));
+    const point = sample(model, phase.valueAsNumber/100);
+    byId('ball').setAttribute('cx', X(point.x));
+    byId('ball').setAttribute('cy', Y(point.y));
+    put('time', format(point.t) + ' s');
+    phase.setAttribute('aria-valuetext', format(point.t) + ' detik');
+    put('locationX', 'x = ' + format(point.x) + ' m');
+    put('locationY', 'y = ' + format(point.y) + ' m');
+    put('vertical', 'vᵧ = ' + format(point.vertical) + ' m/s');
+  }
+
+  for (const input of [speed, gravity, phase]) {
+    input.addEventListener('input', () => drawFlight(angle.valueAsNumber));
+  }
+  byId('reset').addEventListener('click', () => {
+    if (comparison) byId('compare').click();
+    for (const input of [speed, gravity, phase]) input.value = input.defaultValue;
+    draw(45);
+  });
+
   function draw(deg) {
     angle.value = deg;
+    drawFlight(deg);
     showExact(deg);
     describePosition(deg);
     byId('pi').textContent = piFraction(deg);
