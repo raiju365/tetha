@@ -44,6 +44,8 @@
   #pi { font-weight:600; font-size:18px; color:var(--teal) }
   .position { display:flex; justify-content:space-between; flex-wrap:wrap; width:100%; gap:4px; padding:12px 0; margin-top:12px; border-block:1px solid #456165; color:#c7f892; font-size:14px; font-weight:600 }
   #reference { color:#dbeae7 }
+  dd small { font:600 15px system-ui; margin-right:10px }
+  dd small:empty { display:none }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -104,9 +106,9 @@
         <button>Terapkan</button>
       </form>
       <dl>
-        <div class="sin"><dt>Sinus</dt><dd id="sine"></dd></div>
-        <div class="cos"><dt>Kosinus</dt><dd id="cosine"></dd></div>
-        <div><dt>Tangen</dt><dd id="tangent"></dd></div>
+        <div class="sin"><dt>Sinus</dt><dd><small id="sine-exact"></small><span id="sine"></span></dd></div>
+        <div class="cos"><dt>Kosinus</dt><dd><small id="cosine-exact"></small><span id="cosine"></span></dd></div>
+        <div><dt>Tangen</dt><dd><small id="tangent-exact"></small><span id="tangent"></span></dd></div>
       </dl>
     </section>
   </article>
@@ -144,8 +146,24 @@
     plot.setAttribute('aria-label', 'Sudut ' + deg + '°, ' + region);
   }
 
+  const special = {
+    30: ['1/2', '√3/2', '√3/3'],
+    45: ['√2/2', '√2/2', ''],
+    60: ['√3/2', '1/2', '√3']
+  };
+
+  function showExact(deg) {
+    const ref = Math.min(deg % 180, 180 - deg % 180);
+    const signs = [deg > 180, deg > 90 && deg < 270, deg % 180 > 90];
+    ['sine', 'cosine', 'tangent'].forEach((key, i) => {
+      const value = special[ref]?.[i];
+      byId(key + '-exact').textContent = value ? (signs[i] ? '−' : '') + value + ' ≈' : '';
+    });
+  }
+
   function draw(deg) {
     angle.value = deg;
+    showExact(deg);
     describePosition(deg);
     byId('pi').textContent = piFraction(deg);
     byId('custom').value = deg;
