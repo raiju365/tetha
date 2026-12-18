@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Gerak parabola pada tiga sudut awal</title>
+  <desc id="desc">Sudut 30 dan 60 derajat menghasilkan jangkauan yang sama, sedangkan 45 derajat memberikan jangkauan maksimum.</desc>
+  <rect width="1100" height="520" rx="20" fill="#102b34"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif" fill="#f5faf9">
+    <text x="50" y="53" font-size="25" font-weight="bold">Lintasan pada kelajuan awal yang sama</text>
+    <text x="1045" y="53" text-anchor="end" font-size="18" fill="#b5cdd1">v₀ = 10 m/s     ·     g = 9,81 m/s²</text>
+    <g transform="translate(0 16)" font-size="17" fill="#bbced2">
+      <path d="M90 93V416" stroke="#284650"/><text x="90" y="445" text-anchor="middle">0</text>
+      <path d="M172 93V416" stroke="#284650"/><text x="172" y="445" text-anchor="middle">1</text>
+      <path d="M254 93V416" stroke="#284650"/><text x="254" y="445" text-anchor="middle">2</text>
+      <path d="M336 93V416" stroke="#284650"/><text x="336" y="445" text-anchor="middle">3</text>
+      <path d="M418 93V416" stroke="#284650"/><text x="418" y="445" text-anchor="middle">4</text>
+      <path d="M500 93V416" stroke="#284650"/><text x="500" y="445" text-anchor="middle">5</text>
+      <path d="M582 93V416" stroke="#284650"/><text x="582" y="445" text-anchor="middle">6</text>
+      <path d="M664 93V416" stroke="#284650"/><text x="664" y="445" text-anchor="middle">7</text>
+      <path d="M746 93V416" stroke="#284650"/><text x="746" y="445" text-anchor="middle">8</text>
+      <path d="M828 93V416" stroke="#284650"/><text x="828" y="445" text-anchor="middle">9</text>
+      <path d="M910 93V416" stroke="#284650"/><text x="910" y="445" text-anchor="middle">10</text>
+      <path d="M90 416H980" stroke="#32505a"/><text x="68" y="422" text-anchor="end">0</text>
+      <path d="M90 334H980" stroke="#32505a"/><text x="68" y="340" text-anchor="end">1</text>
+      <path d="M90 252H980" stroke="#32505a"/><text x="68" y="258" text-anchor="end">2</text>
+      <path d="M90 170H980" stroke="#32505a"/><text x="68" y="176" text-anchor="end">3</text>
+      <path d="M90 88H980" stroke="#32505a"/><text x="68" y="94" text-anchor="end">4</text>
+      <path d="M90 88V416H980" fill="none" stroke="#9bb4ba" stroke-width="1.6"/>
+      <text x="47" y="73" text-anchor="middle" font-style="italic">y (m)</text>
+      <text x="1025" y="421" text-anchor="middle" font-style="italic">x (m)</text>
+      <path d="M90 416Q451.9474 207.0296 813.8948 416" fill="none" stroke="#ffa078" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 6"/>
+      <circle cx="451.9474" cy="311.5148" r="5" fill="#ffa078"/>
+      <text x="451.9474" y="296.5148" fill="#ffa078" font-weight="bold" font-size="22" text-anchor="middle">30°</text>
+      <path d="M90 416Q507.9409 -1.9409 925.8818 416" fill="none" stroke="#c7f892" stroke-width="4" stroke-linecap="round" stroke-dasharray="none"/>
+      <circle cx="507.9409" cy="207.0296" r="5" fill="#c7f892"/>
+      <text x="507.9409" y="192.0296" fill="#c7f892" font-weight="bold" font-size="22" text-anchor="middle">45°</text>
+      <path d="M90 416Q451.9474 -210.9113 813.8948 416" fill="none" stroke="#72d7ef" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/>
+      <circle cx="451.9474" cy="102.5443" r="5" fill="#72d7ef"/>
+      <text x="451.9474" y="87.5443" fill="#72d7ef" font-weight="bold" font-size="22" text-anchor="middle">60°</text>
+      <circle cx="90" cy="416" r="5" fill="white"/>
+      <circle cx="813.895" cy="416" r="6" fill="white"/>
+      <circle cx="925.882" cy="416" r="6" fill="#c7f892"/>
+      <path d="M813.895 424V470H772" stroke="#c8dade" fill="none"/>
+      <text x="760" y="476" text-anchor="end" fill="white">8,828 m</text>
+      <path d="M925.882 424V470H941" stroke="#c7f892" fill="none"/>
+      <text x="952" y="476" fill="#c7f892">10,194 m</text>
+    </g>
+  </g>
+</svg>
