@@ -34,6 +34,12 @@
   .sin { color:var(--red) }
   .cos { color:var(--teal) }
   footer { color:#526569; margin:18px 4px; font-size:14px }
+  .entry { display:flex; align-items:center; gap:8px; margin:14px 0 18px }
+  .entry label { font-size:14px; font-weight:600; flex:1 }
+  .entry input { width:75px; height:40px; border:1px solid #829693; padding:6px; border-radius:9px; font:inherit; cursor:text }
+  .entry button { background:var(--teal); color:white; flex:0 0 auto; padding:10px 14px }
+  .steps { margin-bottom:0 }
+  :focus-visible { outline:3px solid #ce6908; outline-offset:3px }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -87,6 +93,11 @@
         <button>0°</button><button>30°</button><button>45°</button>
         <button>60°</button><button>90°</button><button>180°</button>
       </div>
+      <form class="entry">
+        <label for="custom">Sudut (°)</label>
+        <input id="custom" type="number" inputmode="numeric" min="0" max="360" step="1" required>
+        <button>Terapkan</button>
+      </form>
       <dl>
         <div class="sin"><dt>Sinus</dt><dd id="sine"></dd></div>
         <div class="cos"><dt>Kosinus</dt><dd id="cosine"></dd></div>
@@ -100,12 +111,19 @@
   const byId = id => document.getElementById(id);
   const angle = byId('angle');
   const plot = document.querySelector('svg');
-  const buttons = document.querySelectorAll('button');
+  const buttons = document.querySelectorAll('.steps button');
   const decimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 4 });
   const format = n => decimal.format(Math.abs(n) < 1e-10 ? 0 : n);
 
+  document.querySelector('.entry').addEventListener('submit', event => {
+    event.preventDefault();
+    draw(byId('custom').valueAsNumber);
+  });
+
   function draw(deg) {
     angle.value = deg;
+    byId('custom').value = deg;
+    angle.setAttribute('aria-valuetext', deg + ' derajat');
     const radians = deg * Math.PI / 180;
     const s = Math.sin(radians), c = Math.cos(radians);
     const x = 128 * c, y = -128 * s;
