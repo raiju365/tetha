@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tetha · Lingkaran satuan</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --ink:#162b34; --teal:#006d65; --red:#b94522; --line:#d5dfdc }
+  body { margin:0; background:#f3f5f0; color:var(--ink); font:16px/1.45 system-ui,sans-serif }
+  main { width:min(940px,92%); margin:5vh auto }
+  header, .row, dl div { display:flex; align-items:center; justify-content:space-between }
+  header { margin-bottom:24px }
+  strong { font-size:24px; letter-spacing:-1px }
+  .logo { background:var(--ink); color:#c7f892; padding:2px 11px; border-radius:11px; font:italic bold 27px Georgia }
+  header small { font-weight:600; color:#526569 }
+  article { display:grid; grid-template-columns:1.1fr 1fr; background:white; border:1px solid var(--line); border-radius:26px; overflow:hidden; box-shadow:0 16px 46px #1835310a }
+  figure { margin:0; padding:6%; background:#132d34; color:#dbeae7; display:grid; align-content:center }
+  svg { width:100%; touch-action:none; cursor:crosshair; overflow:visible }
+  figcaption { font-size:14px; text-align:center; margin-top:14px }
+  section { padding:clamp(22px,4vw,48px); align-self:center }
+  h1 { font-size:20px; margin:0; letter-spacing:-.5px }
+  output { font-size:clamp(55px,7vw,80px); font-weight:650; letter-spacing:-.06em }
+  #rad { font-size:15px; color:#53696c }
+  input { display:block; width:100%; margin:0; accent-color:var(--teal); cursor:pointer; height:32px }
+  .steps { display:flex; gap:6px; margin:12px 0 25px }
+  button { flex:1; padding:11px 0; border-radius:10px; border:1px solid var(--line); background:white; color:inherit; font:600 14px system-ui; cursor:pointer }
+  button:hover { background:#edf7f2 }
+  button[aria-pressed=true] { background:var(--teal); color:white; border-color:var(--teal) }
+  dl { margin:0 }
+  dl div { padding:13px 0; border-top:1px solid var(--line) }
+  dt { font-weight:600 }
+  dd { margin:0; font:600 17px ui-monospace,monospace }
+  .sin { color:var(--red) }
+  .cos { color:var(--teal) }
+  footer { color:#526569; margin:18px 4px; font-size:14px }
+  @media(max-width:720px) {
+    main { margin:18px auto; max-width:490px }
+    header { margin-bottom:14px }
+    article { grid-template-columns:1fr }
+    figure { padding:16px; justify-items:center }
+    svg { width:min(100%,35vh) }
+    figcaption { margin-top:6px; font-size:13px }
+    section { padding:20px }
+    .steps { margin:6px 0 15px }
+    dl div { padding:10px 0 }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header><strong><span class="logo">θ</span> Tetha</strong><small>Lingkaran satuan</small></header>
+  <article>
+    <figure>
+      <svg viewBox="-175 -175 350 350" role="img" aria-label="Posisi sudut pada lingkaran satuan">
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M32 0H0V32" stroke="#264249" fill="none"/>
+          </pattern>
+        </defs>
+        <rect x="-145" y="-145" width="290" height="290" fill="url(#grid)"/>
+        <circle r="128" fill="none" stroke="#759397" stroke-width="1.6"/>
+        <path d="M-145 0H145M0 -145V145" stroke="#6c878a"/>
+        <g text-anchor="middle" fill="#c2d7da" font-size="13">
+          <text y="-153">90°</text><text y="164">270°</text>
+          <text x="158" y="5">0°</text><text x="-158" y="5">180°</text>
+        </g>
+        <path id="sector" fill="#c7f892" opacity=".18"/>
+        <g stroke-width="4" stroke-linecap="round">
+          <line id="cos" stroke="#59e3ca"/>
+          <line id="sin" stroke="#ff976d"/>
+          <line id="ray" stroke="#c7f892" stroke-width="2.5"/>
+        </g>
+        <circle r="4" fill="white"/>
+        <circle id="point" r="8" fill="#c7f892" stroke="#132d34" stroke-width="2"/>
+      </svg>
+      <figcaption>Geser titik hijau atau pilih sudut di lingkaran.</figcaption>
+    </figure>
+    <section>
+      <h1><label for="angle">Besar sudut</label></h1>
+      <div class="row">
+        <output id="degrees" for="angle"></output>
+        <span id="rad"></span>
+      </div>
+      <input id="angle" type="range" min="0" max="360" value="45">
+      <div class="steps" aria-label="Sudut pilihan">
+        <button>0°</button><button>30°</button><button>45°</button>
+        <button>60°</button><button>90°</button><button>180°</button>
+      </div>
+      <dl>
+        <div class="sin"><dt>Sinus</dt><dd id="sine"></dd></div>
+        <div class="cos"><dt>Kosinus</dt><dd id="cosine"></dd></div>
+        <div><dt>Tangen</dt><dd id="tangent"></dd></div>
+      </dl>
+    </section>
+  </article>
+  <footer>Garis oranye menunjukkan sinus, garis toska menunjukkan kosinus. Nilai dibulatkan hingga empat desimal.</footer>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const angle = byId('angle');
+  const plot = document.querySelector('svg');
+  const buttons = document.querySelectorAll('button');
+  const decimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 4 });
+  const format = n => decimal.format(Math.abs(n) < 1e-10 ? 0 : n);
+
+  function draw(deg) {
+    angle.value = deg;
+    const radians = deg * Math.PI / 180;
+    const s = Math.sin(radians), c = Math.cos(radians);
+    const x = 128 * c, y = -128 * s;
+    byId('degrees').value = deg + '°';
+    byId('rad').textContent = format(radians) + ' rad';
+    byId('sine').textContent = format(s);
+    byId('cosine').textContent = format(c);
+    byId('tangent').textContent = deg % 180 === 90 ? 'Tak terdefinisi' : format(s / c);
+    buttons.forEach(btn => btn.setAttribute('aria-pressed', parseInt(btn.textContent, 10) === deg));
+    byId('cos').setAttribute('x2', x);
+    byId('sin').setAttribute('x1', x);
+    for (const id of ['sin', 'ray']) {
+      byId(id).setAttribute('x2', x);
+      byId(id).setAttribute('y2', y);
+    }
+    byId('point').setAttribute('cx', x);
+    byId('point').setAttribute('cy', y);
+    const arc = deg === 360 ? 'M0 0m42 0a42 42 0 1 0 -84 0a42 42 0 1 0 84 0Z'
+      : `M0 0H42A42 42 0 ${deg > 180 ? 1 : 0} 0 ${42*c} ${-42*s}Z`;
+    byId('sector').setAttribute('d', arc);
+  }
+
+  function selectPoint(event) {
+    const pos = new DOMPoint(event.clientX, event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+    if (Math.hypot(pos.x, pos.y) < 5) return;
+    draw(Math.round((Math.atan2(-pos.y, pos.x) * 180 / Math.PI + 360) % 360) % 360);
+  }
+  plot.addEventListener('pointerdown', event => {
+    plot.setPointerCapture(event.pointerId);
+    selectPoint(event);
+  });
+  plot.addEventListener('pointermove', event => {
+    if (plot.hasPointerCapture(event.pointerId)) selectPoint(event);
+  });
+  angle.addEventListener('input', () => draw(angle.valueAsNumber));
+  buttons.forEach(btn => btn.addEventListener('click', () => draw(parseInt(btn.textContent, 10))));
+  draw(angle.valueAsNumber);
+</script>
+</body>
+</html>
