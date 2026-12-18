@@ -1,19 +1,31 @@
 # θ Tetha
 
-Geser titik pada lingkaran satuan untuk melihat hubungan antara sudut, radian, sinus, kosinus, dan tangen. Tetha berjalan sepenuhnya di browser dan bisa digunakan tanpa internet.
+Mengapa sudut 45° dan 135° memiliki nilai sinus yang sama, tetapi nilai kosinusnya berbeda?
 
-## Cara menjalankan
+Dengan Tetha, Anda bisa melihat jawabannya langsung pada lingkaran satuan. Saat Anda menggeser titik hijau, Tetha menampilkan besar sudut dalam derajat dan radian beserta nilai sinus, kosinus, dan tangennya.
 
-1. Buka [index.html](index.html) di GitHub lalu klik **Download raw file**.
-2. Buka file yang sudah diunduh di browser. Tidak perlu memasang paket tambahan.
+## Mulai dalam dua langkah
 
-## Coba sendiri
+1. Buka [index.html](index.html) di GitHub, lalu pilih **Download raw file** untuk mengunduhnya.
+2. Buka berkas yang sudah diunduh di peramban favorit Anda.
 
-- Klik lingkaran atau seret titik hijau. Sudut bertambah berlawanan arah jarum jam dari sumbu horizontal kanan.
-- Pilih tombol sudut untuk melompat ke nilai tertentu.
-- Klik penggeser lalu tekan tombol panah kiri atau kanan untuk mengubah sudut satu derajat. Gunakan **Home** untuk 0° dan **End** untuk 360°.
+Tetha bisa Anda gunakan tanpa koneksi internet dan tanpa memasang aplikasi tambahan.
 
-Garis toska menunjukkan koordinat horizontal (kosinus). Garis oranye menunjukkan koordinat vertikal (sinus). Tangen adalah sinus dibagi kosinus, sehingga nilainya tidak terdefinisi saat kosinus nol.
+## Coba bandingkan dua sudut
+
+Saat pertama kali dibuka, Tetha menampilkan sudut **45°**. Perhatikan posisi titik hijau, lalu seret titik tersebut ke kiri atas hingga sudutnya mencapai **135°**.
+
+Kedua titik berada pada ketinggian yang sama. Itu sebabnya nilai **sinus** keduanya sama, yaitu sekitar 0,7071. Garis oranye menunjukkan ketinggian ini.
+
+Sekarang perhatikan garis toska. Pada 45°, titik hijau berada di sebelah kanan pusat lingkaran. Pada 135°, titik itu berpindah ke sebelah kiri. Akibatnya, nilai **kosinus** berubah dari 0,7071 menjadi −0,7071.
+
+## Cara memilih sudut
+
+- **Pada lingkaran**, klik atau sentuh posisi yang diinginkan. Anda juga bisa menyeret titik hijau.
+- **Untuk pilihan cepat**, gunakan tombol sudut di bawah penggeser.
+- **Dengan papan ketik**, pilih penggeser, lalu tekan panah kiri atau kanan untuk mengubah sudut sebesar 1°. Gunakan `Home` untuk kembali ke 0° atau `End` untuk mencapai 360°.
+
+## Beberapa sudut sebagai acuan
 
 | Sudut | Radian | Sinus | Kosinus | Tangen |
 | ---: | ---: | ---: | ---: | ---: |
@@ -24,4 +36,6 @@ Garis toska menunjukkan koordinat horizontal (kosinus). Garis oranye menunjukkan
 | 270° | 4,7124 | −1 | 0 | Tak terdefinisi |
 | 360° | 6,2832 | 0 | 1 | 0 |
 
-Semua nilai ditampilkan hingga empat angka di belakang koma.
+Tetha membulatkan hasil hingga empat angka di belakang koma.
+
+**Mengapa tangen tidak terdefinisi pada 90° dan 270°?** Pada kedua sudut tersebut, titik hijau tepat berada di sumbu vertikal sehingga nilai kosinusnya nol. Untuk menghitung tangen, kita membagi sinus dengan kosinus. Pembagian dengan nol tidak terdefinisi.
