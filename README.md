@@ -1,41 +1,104 @@
-# θ Tetha
+# θ Tetha · Laboratorium gerak parabola
 
-Mengapa sudut 45° dan 135° memiliki nilai sinus yang sama, tetapi nilai kosinusnya berbeda?
+**Mekanika klasik** · Simulasi dua dimensi · Satuan SI · Ekspor CSV
 
-Dengan Tetha, Anda bisa melihat jawabannya langsung pada lingkaran satuan. Saat Anda menggeser titik hijau, Tetha menampilkan besar sudut dalam derajat dan radian beserta nilai sinus, kosinus, dan tangennya.
+Mengapa dua bola yang dilempar dengan kelajuan sama pada sudut **30° dan 60°** bisa mendarat di titik yang sama? Tetha menghubungkan lingkaran satuan dengan persamaan gerak agar Anda dapat menelusuri jawabannya, mulai dari arah kecepatan awal hingga perubahan energi selama bola berada di udara.
 
-## Mulai dalam dua langkah
+![Grafik lintasan pada sudut 30°, 45°, dan 60°. Kurva 30° dan 60° berakhir di titik yang sama.](docs/lintasan.svg)
 
-1. Buka [index.html](index.html) di GitHub, lalu pilih **Download raw file** untuk mengunduhnya.
-2. Buka berkas yang sudah diunduh di peramban favorit Anda.
+*Gambar 1. Perhitungan analitik untuk kelajuan awal 10 m/s dan percepatan gravitasi 9,81 m/s². Kedua sumbu menggunakan skala yang sama.*
 
-Tetha bisa Anda gunakan tanpa koneksi internet dan tanpa memasang aplikasi tambahan.
+[Mulai simulasi](#mulai-simulasi) · [Eksperimen](#eksperimen-sudut-berkomplemen) · [Model fisika](#model-fisika) · [Data CSV](docs/sudut-30-60.csv) · [Pengujian](#pengujian)
 
-## Coba bandingkan dua sudut
+## Mulai simulasi
 
-Saat pertama kali dibuka, Tetha menampilkan sudut **45°**. Perhatikan posisi titik hijau, lalu seret titik tersebut ke kiri atas hingga sudutnya mencapai **135°**.
+1. Buka [index.html](index.html), lalu pilih **Download raw file**.
+2. Buka berkas yang sudah diunduh di peramban. Seluruh simulasi berjalan secara lokal dan dapat digunakan tanpa koneksi internet.
+3. Geser titik hijau pada lingkaran atau masukkan sudut dalam derajat. Pada bagian **Gerak parabola**, atur kelajuan awal dan percepatan gravitasi.
 
-Kedua titik berada pada ketinggian yang sama. Itu sebabnya nilai **sinus** keduanya sama, yaitu sekitar 0,7071. Garis oranye menunjukkan ketinggian ini.
+Tetha menampilkan komponen kecepatan awal, waktu terbang, tinggi maksimum, dan jangkauan. Geser **Waktu pengamatan** untuk melihat posisi bola serta perubahan energi kinetik dan potensial sepanjang lintasan.
 
-Sekarang perhatikan garis toska. Pada 45°, titik hijau berada di sebelah kanan pusat lingkaran. Pada 135°, titik itu berpindah ke sebelah kiri. Akibatnya, nilai **kosinus** berubah dari 0,7071 menjadi −0,7071.
+## Eksperimen sudut berkomplemen
 
-## Cara memilih sudut
+Pilih **Kembali ke kondisi awal**, kemudian **Bandingkan 30° dan 60°**. Pertahankan kelajuan awal 10 m/s dan gravitasi 9,81 m/s². Garis utuh menunjukkan lintasan 60°, sedangkan garis putus-putus menunjukkan lintasan 30°. Untuk mencoba pasangan lain, pilih sudut pertama, tekan **Simpan sebagai pembanding**, lalu pilih sudut kedua.
 
-- **Pada lingkaran**, klik atau sentuh posisi yang diinginkan. Anda juga bisa menyeret titik hijau.
-- **Untuk pilihan cepat**, gunakan tombol sudut di bawah penggeser.
-- **Dengan papan ketik**, pilih penggeser, lalu tekan panah kiri atau kanan untuk mengubah sudut sebesar 1°. Gunakan `Home` untuk kembali ke 0° atau `End` untuk mencapai 360°.
+| Sudut awal | Waktu terbang (s) | Tinggi maksimum (m) | Jangkauan (m) |
+| ---: | ---: | ---: | ---: |
+| 30° | 1,0194 | 1,2742 | 8,8280 |
+| 45° | 1,4416 | 2,5484 | **10,1937** |
+| 60° | 1,7656 | 3,8226 | 8,8280 |
 
-## Beberapa sudut sebagai acuan
+Pada sudut 60°, bola mencapai ketinggian **tiga kali** tinggi maksimum pada 30°. Bola berada lebih lama di udara, tetapi bergerak lebih lambat secara horizontal. Kedua pengaruh ini saling mengimbangi sehingga jangkauannya sama.
 
-| Sudut | Radian | Sinus | Kosinus | Tangen |
-| ---: | ---: | ---: | ---: | ---: |
-| 0° | 0 | 0 | 1 | 0 |
-| 45° | 0,7854 | 0,7071 | 0,7071 | 1 |
-| 90° | 1,5708 | 1 | 0 | Tak terdefinisi |
-| 135° | 2,3562 | 0,7071 | −0,7071 | −1 |
-| 270° | 4,7124 | −1 | 0 | Tak terdefinisi |
-| 360° | 6,2832 | 0 | 1 | 0 |
+Coba ulangi dengan sudut 20° dan 70°. Apakah jangkauannya masih sama ketika nilai gravitasi diubah untuk kedua lintasan?
 
-Tetha membulatkan hasil hingga empat angka di belakang koma.
+## Model fisika
 
-**Mengapa tangen tidak terdefinisi pada 90° dan 270°?** Pada kedua sudut tersebut, titik hijau tepat berada di sumbu vertikal sehingga nilai kosinusnya nol. Untuk menghitung tangen, kita membagi sinus dengan kosinus. Pembagian dengan nol tidak terdefinisi.
+Bola diperlakukan sebagai partikel yang berangkat dari titik asal dan kembali ke ketinggian awal. Sumbu $x$ positif mengarah ke kanan dan sumbu $y$ positif ke atas. Percepatan gravitasi konstan dan mengarah ke bawah. Model mengabaikan hambatan udara, angin, dan rotasi bola.
+
+### Dari lingkaran satuan ke lintasan
+
+Koordinat titik pada lingkaran satuan adalah $(\cos\theta,\sin\theta)$. Mengalikan kedua koordinat dengan kelajuan awal $v_0$ menghasilkan komponen kecepatan awal.
+
+$$
+v_{0x}=v_0\cos\theta,\qquad v_{0y}=v_0\sin\theta
+$$
+
+Tanpa percepatan horizontal, kecepatan sepanjang sumbu $x$ tetap. Gravitasi mengubah kecepatan vertikal menurut $v_y(t)=v_{0y}-gt$. Posisi bola pada waktu $t$ mengikuti persamaan
+
+$$
+x(t)=v_{0x}t,\qquad y(t)=v_{0y}t-\frac{1}{2}gt^2.
+$$
+
+Dari syarat $y(T)=0$ saat bola mendarat dan $v_y=0$ di puncak, kita memperoleh waktu terbang $T$, tinggi maksimum $H$, dan jangkauan $R$.
+
+$$
+T=\frac{2v_{0y}}{g},\qquad H=\frac{v_{0y}^2}{2g},\qquad R=|v_{0x}|T=\frac{v_0^2|\sin(2\theta)|}{g}
+$$
+
+Untuk lemparan ke kanan, sudut $\theta$ dan $90^\circ-\theta$ menghasilkan jangkauan yang sama karena $\sin(180^\circ-2\theta)=\sin(2\theta)$. Jangkauan mencapai maksimum pada 45° dalam kondisi model ini.
+
+> [!NOTE]
+> Lingkaran satuan mencakup 0° hingga 360°. Lintasan di atas tanah hanya muncul ketika komponen kecepatan awal vertikal positif, yaitu untuk sudut di antara 0° dan 180°, tanpa menyertakan kedua batasnya. Pada 90° bola bergerak vertikal. Untuk sudut lebih dari 90° dan kurang dari 180°, posisi horizontal bernilai negatif, sedangkan jangkauan tetap dinyatakan sebagai jarak.
+
+### Pemeriksaan energi
+
+Dengan titik nol energi potensial di permukaan tanah, energi mekanik per satuan massa memenuhi
+
+$$
+\frac{E}{m}=\frac{v_{0x}^2+v_y(t)^2}{2}+gy(t)=\frac{v_0^2}{2}.
+$$
+
+Untuk kelajuan awal 10 m/s, jumlahnya selalu **50 J/kg**. Di puncak lintasan 60°, energi kinetik per satuan massa masih sebesar 12,5 J/kg karena bola tetap bergerak secara horizontal. Sisanya, 37,5 J/kg, tersimpan sebagai energi potensial per satuan massa.
+
+## Data dan metode
+
+Tetha menghitung posisi langsung dari persamaan analitik. Tombol **Unduh data CSV** menghasilkan 101 sampel per sudut, dari waktu awal hingga bola mendarat, dengan selang waktu $T/100$. Setiap lintasan memiliki waktu terbang sendiri. Gunakan kolom `t_s` saat membandingkan waktu absolut.
+
+[Contoh data simulasi 30° dan 60°](docs/sudut-30-60.csv) memuat 202 baris data. Berkas menggunakan koma sebagai pemisah kolom dan titik sebagai tanda desimal. Angka pada layar dibulatkan hingga empat tempat desimal.
+
+| Kolom | Besaran | Satuan |
+| --- | --- | --- |
+| `angle_deg` | Sudut awal | ° |
+| `v0_m_s`, `g_m_s2` | Kelajuan awal dan percepatan gravitasi | m/s, m/s² |
+| `t_s` | Waktu sejak bola dilepas | s |
+| `x_m`, `y_m` | Posisi horizontal dan vertikal | m |
+| `vx_m_s`, `vy_m_s` | Komponen kecepatan | m/s |
+| `kinetic_J_kg`, `potential_J_kg`, `total_J_kg` | Energi kinetik, potensial, dan mekanik per satuan massa | J/kg |
+
+## Pengujian
+
+[Pengujian otomatis](tests/test_tetha.py) membandingkan hasil simulasi dengan persamaan analitik, memeriksa kekekalan energi pada data CSV, serta menguji kontrol dan tata letak di Chromium. Pengujian ini memeriksa konsistensi implementasi dengan model ideal. Seluruh data di repositori berasal dari simulasi.
+
+Untuk menjalankan pengujian, siapkan Python 3 dan jalankan perintah berikut dari direktori utama repositori. Playwright dan Chromium hanya diperlukan untuk pengujian otomatis.
+
+~~~bash
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+~~~
+
+## Referensi
+
+- Ling, S. J., Sanny, J., & Moebs, W. (2016). *University Physics Volume 1*. OpenStax. [§4.3 Projectile Motion](https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion).
+- Ling, S. J., Sanny, J., & Moebs, W. (2016). *University Physics Volume 1*. OpenStax. [§8.3 Conservation of Energy](https://openstax.org/books/university-physics-volume-1/pages/8-3-conservation-of-energy).
