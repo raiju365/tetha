@@ -46,6 +46,15 @@
   #reference { color:#dbeae7 }
   dd small { font:600 15px system-ui; margin-right:10px }
   dd small:empty { display:none }
+  .card { margin-top:18px; padding:clamp(18px,3vw,32px); border:1px solid var(--line); background:white; border-radius:22px }
+  .card h2 { margin:0; font-size:20px; letter-spacing:-.5px }
+  .card p { color:#526569; margin:6px 0 16px }
+  #compare { margin-top:8px; width:100%; background:#e5f4ee; color:var(--teal) }
+  #compare:hover { background:#caecdd }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; text-align:right; table-layout:fixed }
+  th,td { padding:10px 2px; border-top:1px solid var(--line); overflow-wrap:anywhere }
+  th:first-child { text-align:left }
+  tr > :last-child { color:var(--teal) }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -84,6 +93,10 @@
           <line id="ray" stroke="#c7f892" stroke-width="2.5"/>
         </g>
         <circle r="4" fill="white"/>
+        <g id="saved" visibility="hidden">
+          <line id="guide" stroke="white" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle id="marker" r="10" fill="none" stroke="white" stroke-width="2"/>
+        </g>
         <circle id="point" r="8" fill="#c7f892" stroke="#132d34" stroke-width="2"/>
       </svg>
       <div class="position"><span id="quadrant"></span><span id="reference"></span></div>
@@ -110,8 +123,17 @@
         <div class="cos"><dt>Kosinus</dt><dd><small id="cosine-exact"></small><span id="cosine"></span></dd></div>
         <div><dt>Tangen</dt><dd><small id="tangent-exact"></small><span id="tangent"></span></dd></div>
       </dl>
+      <button id="compare">Simpan sebagai pembanding</button>
     </section>
   </article>
+  <section id="comparison" class="card" hidden>
+    <h2>Perbandingan sudut</h2>
+    <p>Lingkaran putih menandai sudut yang disimpan.</p>
+    <table>
+      <thead><tr><th>Nilai</th><th id="stored"></th><th id="active"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
   <footer>Garis oranye menunjukkan sinus, garis toska menunjukkan kosinus. Nilai dibulatkan hingga empat desimal.</footer>
 </main>
 <script>
@@ -161,6 +183,44 @@
     });
   }
 
+  let comparison = null;
+  const fields = { rad:'Radian', sine:'Sinus', cosine:'Kosinus', tangent:'Tangen' };
+
+  function refreshComparison(deg) {
+    if (!comparison) return;
+    byId('active').textContent = deg + '°';
+    const rows = byId('comparison').querySelector('tbody');
+    rows.replaceChildren();
+    for (const [key, label] of Object.entries(fields)) {
+      const row = rows.insertRow();
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = label;
+      row.append(title);
+      row.insertCell().textContent = comparison[key];
+      row.insertCell().textContent = byId(key).textContent;
+    }
+  }
+
+  byId('compare').addEventListener('click', () => {
+    if (comparison) {
+      comparison = null;
+    } else {
+      comparison = {};
+      for (const key of Object.keys(fields)) comparison[key] = byId(key).textContent;
+      byId('stored').textContent = byId('degrees').value;
+      for (const axis of ['x', 'y']) {
+        const pos = byId('point').getAttribute('c' + axis);
+        byId('marker').setAttribute('c' + axis, pos);
+        byId('guide').setAttribute(axis + '2', pos);
+      }
+    }
+    byId('comparison').hidden = !comparison;
+    byId('saved').setAttribute('visibility', comparison ? 'visible' : 'hidden');
+    byId('compare').textContent = comparison ? 'Hapus pembanding' : 'Simpan sebagai pembanding';
+    refreshComparison(angle.valueAsNumber);
+  });
+
   function draw(deg) {
     angle.value = deg;
     showExact(deg);
@@ -185,6 +245,7 @@
     }
     byId('point').setAttribute('cx', x);
     byId('point').setAttribute('cy', y);
+    refreshComparison(deg);
     const arc = deg === 360 ? 'M0 0m42 0a42 42 0 1 0 -84 0a42 42 0 1 0 84 0Z'
       : `M0 0H42A42 42 0 ${deg > 180 ? 1 : 0} 0 ${42*c} ${-42*s}Z`;
     byId('sector').setAttribute('d', arc);
