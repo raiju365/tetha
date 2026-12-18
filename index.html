@@ -78,6 +78,15 @@
     .metrics b { font-size:16px }
     #ticks { font-size:19px }
   }
+  #pair, #csv { padding:12px 16px; color:white; background:var(--teal) }
+  #pair:hover, #csv:hover { background:#004c46 }
+  #otherLabel { margin-top:6px; color:#94d9ff }
+  .energy { margin:20px 0; padding-block:18px; border-block:1px solid var(--line) }
+  .energy h3 { font-size:17px; margin:0 }
+  #bar { height:12px; border-radius:6px; background:#eb865d; margin-bottom:12px; overflow:hidden }
+  #kineticBar { height:100%; background:var(--teal); display:block }
+  #kinetic { color:var(--teal) }
+  #potential { color:var(--red) }
   @media(max-width:720px) {
     main { margin:18px auto; max-width:490px }
     header { margin-bottom:14px }
@@ -164,6 +173,7 @@
     <div class="eyebrow">02 &nbsp; / &nbsp; Kinematika</div>
     <h2>Gerak parabola</h2>
     <p>Bayangkan sebuah bola dilempar dari permukaan datar tanpa hambatan udara. Atur sudut di atas, lalu amati geraknya hingga kembali ke tanah.</p>
+    <button id="pair">Bandingkan 30° dan 60°</button>
     <div class="params">
       <label for="speed">Kelajuan awal <b id="speedValue"></b>
         <input id="speed" type="range" min="1" max="30" step="0.5" value="10">
@@ -185,6 +195,7 @@
       </div>
       <div class="trajectory">
         <div class="row"><strong id="angleLabel"></strong><span>Skala x dan y sama</span></div>
+        <div id="otherLabel" hidden></div>
         <svg id="flight" viewBox="-25 -25 650 370" role="img" aria-label="Lintasan bola dalam meter">
           <defs>
             <pattern id="mesh" x="60" y="20" width="65" height="65" patternUnits="userSpaceOnUse">
@@ -194,13 +205,22 @@
           <rect x="60" y="20" width="520" height="260" fill="url(#mesh)" stroke="#36535a"/>
           <g id="ticks" fill="#dbeae7" font-size="13"></g>
           <path id="axis" stroke="#87adae" fill="none"/>
+          <path id="other" stroke="#94d9ff" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
           <path id="parabola" stroke="#c7f892" stroke-width="3" fill="none"/>
           <circle id="ball" r="7" fill="#ffa277" stroke="#132d34" stroke-width="2"/>
         </svg>
       </div>
+      <p id="summary" hidden></p>
       <label class="row" for="phase">Waktu pengamatan <b id="time"></b></label>
       <input id="phase" type="range" min="0" max="100" value="50">
       <div class="readings"><span id="locationX"></span><span id="locationY"></span><span id="vertical"></span></div>
+      <div class="energy">
+        <h3>Energi per satuan massa</h3>
+        <p>Selama bola bergerak, energi kinetik dan potensial saling bertukar. Jumlahnya tetap jika hambatan udara diabaikan.</p>
+        <div id="bar"><span id="kineticBar"></span></div>
+        <div class="readings"><b id="kinetic"></b><b id="potential"></b><b id="total"></b></div>
+      </div>
+      <button id="csv">Unduh data CSV</button>
     </div>
     <button id="reset">Kembali ke kondisi awal</button>
   </section>
@@ -297,7 +317,7 @@
     if (comparison) {
       comparison = null;
     } else {
-      comparison = {};
+      comparison = {deg: angle.valueAsNumber};
       for (const key of Object.keys(fields)) comparison[key] = byId(key).textContent;
       byId('stored').textContent = byId('degrees').value;
       for (const axis of ['x', 'y']) {
@@ -310,6 +330,7 @@
     byId('saved').setAttribute('visibility', comparison ? 'visible' : 'hidden');
     byId('compare').textContent = comparison ? 'Hapus pembanding' : 'Simpan sebagai pembanding';
     refreshComparison(angle.valueAsNumber);
+    drawFlight(angle.valueAsNumber);
   });
 
   const chart = byId('chart');
@@ -380,17 +401,38 @@
     put('height', format(model.height) + ' m');
     put('range', format(Math.abs(model.dx)) + ' m');
     put('angleLabel', 'θ = ' + deg + '°');
-    const span = v*v/g;
-    const left = model.vx < 0 ? -span : model.vx === 0 ? -span/2 : 0;
+    const other = comparison ? launch(comparison.deg, v, g) : null;
+    const both = other && other.duration > 0;
+    const minX = Math.min(0, model.dx, both ? other.dx : 0);
+    const maxX = Math.max(0, model.dx, both ? other.dx : 0);
+    const span = Math.max(v*v/g, maxX - minX);
+    const left = minX < 0 && maxX > 0 ? (minX + maxX - span)/2
+      : minX < 0 ? -span : maxX > 0 ? 0 : -span/2;
     const X = x => 60 + 520*(x-left)/span;
     const Y = y => 280 - 520*y/span;
     setAxes(left, span);
     // Kontrol Bézier pada dua kali tinggi puncak menghasilkan parabola eksak.
     const curve = m => 'M' + X(0) + ' 280Q' + X(m.dx/2) + ' ' + Y(2*m.height) + ' ' + X(m.dx) + ' 280';
     byId('parabola').setAttribute('d', curve(model));
+    byId('other').setAttribute('d', both ? curve(other) : '');
+    byId('otherLabel').hidden = !both;
+    byId('summary').hidden = !comparison;
+    if (both) {
+      put('otherLabel', 'Garis putus-putus · ' + other.deg + '°');
+      put('summary', 'Pada ' + other.deg + '°, waktu terbang ' + format(other.duration)
+        + ' s, tinggi maksimum ' + format(other.height) + ' m, dan jangkauan '
+        + format(Math.abs(other.dx)) + ' m. Kedua lintasan memakai kelajuan awal dan gravitasi yang sama.');
+    } else if (comparison) {
+      put('summary', 'Sudut pembanding tidak menghasilkan lintasan di atas tanah.');
+    }
     const point = sample(model, phase.valueAsNumber/100);
     byId('ball').setAttribute('cx', X(point.x));
     byId('ball').setAttribute('cy', Y(point.y));
+    const {kinetic, potential, total} = energy(model, point);
+    byId('kineticBar').style.width = (100 * kinetic / total) + '%';
+    put('kinetic', 'Kinetik ' + format(kinetic) + ' J/kg');
+    put('potential', 'Potensial ' + format(potential) + ' J/kg');
+    put('total', 'Total ' + format(total) + ' J/kg');
     put('time', format(point.t) + ' s');
     phase.setAttribute('aria-valuetext', format(point.t) + ' detik');
     put('locationX', 'x = ' + format(point.x) + ' m');
@@ -405,6 +447,47 @@
     if (comparison) byId('compare').click();
     for (const input of [speed, gravity, phase]) input.value = input.defaultValue;
     draw(45);
+  });
+
+  function energy(model, point) {
+    const kinetic = (model.vx ** 2 + point.vertical ** 2) / 2;
+    const potential = model.g * point.y;
+    return {kinetic, potential, total:kinetic + potential};
+  }
+
+  byId('pair').addEventListener('click', () => {
+    if (comparison) byId('compare').click();
+    draw(30);
+    byId('compare').click();
+    draw(60);
+    phase.value = 50;
+    drawFlight(60);
+    byId('lab').scrollIntoView({block:'start'});
+  });
+
+  function csvData() {
+    const rows = ['angle_deg,v0_m_s,g_m_s2,t_s,x_m,y_m,vx_m_s,vy_m_s,kinetic_J_kg,potential_J_kg,total_J_kg'];
+    const angles = new Set([angle.valueAsNumber]);
+    if (comparison) angles.add(comparison.deg);
+    for (const deg of angles) {
+      const model = launch(deg, speed.valueAsNumber, gravity.valueAsNumber);
+      if (!model.duration) continue;
+      for (let i = 0; i <= 100; i++) {
+        const point = sample(model, i / 100);
+        const e = energy(model, point);
+        rows.push([deg, model.v, model.g, point.t, point.x, point.y, model.vx,
+          point.vertical, e.kinetic, e.potential, e.total].join(','));
+      }
+    }
+    return rows.join('\r\n') + '\r\n';
+  }
+
+  byId('csv').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csvData()], {type:'text/csv;charset=utf-8'}));
+    link.download = 'tetha-' + angle.value + 'deg.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
 
   function draw(deg) {
